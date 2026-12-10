@@ -1,0 +1,61 @@
+id,text,label
+P-TRAIN-001,The pickup point closed an hour early.,negative
+P-TRAIN-002,The courier left without ringing the bell.,negative
+P-TRAIN-003,The driver brought the heavy carton upstairs.,positive
+P-TRAIN-004,The evening slot fitted my timetable perfectly.,positive
+P-TRAIN-005,The replacement reached me before the weekend.,positive
+P-TRAIN-006,The driver abandoned the heavy carton downstairs.,negative
+P-TRAIN-007,I could track the van without refreshing the page.,positive
+P-TRAIN-008,The receipt contained an unexplained surcharge.,negative
+P-TRAIN-009,I am still waiting for my return refund.,negative
+P-TRAIN-010,My envelope never reached the office.,negative
+P-TRAIN-011,The replacement was sent to another town.,negative
+P-TRAIN-012,The courier rang the bell and waited for me.,positive
+P-TRAIN-013,The shipping fee was fair for overnight service.,positive
+P-TRAIN-014,The delivery message was impossible to understand.,negative
+P-TRAIN-015,The pickup point stayed open until I finished work.,positive
+P-TRAIN-016,The courier dropped the fragile lamp.,negative
+P-TRAIN-017,My parcel arrived three days late.,negative
+P-TRAIN-018,The seal on my carton had been broken.,negative
+P-TRAIN-019,The package was dry despite the downpour.,positive
+P-TRAIN-020,The padded sleeve protected my book beautifully.,positive
+P-TRAIN-021,Rescheduling after I missed the bell was painless.,positive
+P-TRAIN-022,The driver followed my gate instructions exactly.,positive
+P-TRAIN-023,The app made booking a pickup simple.,positive
+P-TRAIN-024,Rain soaked the package on the doorstep.,negative
+P-TRAIN-025,The receipt listed every charge clearly.,positive
+P-TRAIN-026,The locker code worked immediately.,positive
+P-TRAIN-027,The torn sleeve left my book badly scratched.,negative
+P-TRAIN-028,Nobody collected my return at the promised time.,negative
+P-TRAIN-029,The driver missed the entire evening slot.,negative
+P-TRAIN-030,My parcel arrived a day early.,positive
+P-TRAIN-031,The support agent corrected the address promptly.,positive
+P-TRAIN-032,My return was collected at the promised time.,positive
+P-TRAIN-033,Rescheduling required another full delivery fee.,negative
+P-TRAIN-034,The courier handled the fragile lamp carefully.,positive
+P-TRAIN-035,The app deleted my pickup booking.,negative
+P-TRAIN-036,The reminder came after the driver had gone.,negative
+P-TRAIN-037,The return label was easy to print.,positive
+P-TRAIN-038,The return label was too faint to scan.,negative
+P-TRAIN-039,I changed the delivery slot in seconds.,positive
+P-TRAIN-040,Changing my delivery slot took six calls.,negative
+P-TRAIN-041,The tracking page showed each transfer clearly.,positive
+P-TRAIN-042,The depot staff found my missing parcel quickly.,positive
+P-TRAIN-043,I appreciated the reminder before the driver arrived.,positive
+P-TRAIN-044,The driver checked the recipient name before handing it over.,positive
+P-TRAIN-045,The delivery photo showed somebody else's door.,negative
+P-TRAIN-046,The sealed carton showed no signs of damage.,positive
+P-TRAIN-047,The tracking page froze at the first transfer.,negative
+P-TRAIN-048,The delivery photo helped me locate the box.,positive
+P-TRAIN-049,I liked receiving a message in my preferred language.,positive
+P-TRAIN-050,The overnight service took the whole week.,negative
+P-TRAIN-051,The parcel was handed to the wrong recipient.,negative
+P-TRAIN-052,The tracking map kept showing yesterday's route.,negative
+P-TRAIN-053,The support agent entered the wrong address again.,negative
+P-TRAIN-054,The locker rejected every code I entered.,negative
+P-TRAIN-055,The driver ignored the gate instructions.,negative
+P-TRAIN-056,My refund appeared the morning after pickup.,positive
+P-TRAIN-057,The envelope reached my office on schedule.,positive
+P-TRAIN-058,The depot staff could not find my parcel.,negative
+P-TRAIN-059,The glass bowl arrived in sharp pieces.,negative
+P-TRAIN-060,The glass bowl arrived in perfect condition.,positive
