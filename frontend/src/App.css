@@ -741,10 +741,19 @@
   color: #0f172a;
 }
 
+.modal-window > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .modal-body {
   padding: 24px 26px;
   overflow-y: auto;
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -764,8 +773,8 @@
 /* Detail Info Grid (For clean metrics inside Candidate/Job view) */
 .detail-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 20px;
   padding: 14px 18px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -776,6 +785,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .detail-grid-label {
@@ -790,6 +800,7 @@
   font-size: 13.5px;
   font-weight: 600;
   color: #0f172a;
+  overflow-wrap: anywhere;
 }
 
 .detail-section-heading {
