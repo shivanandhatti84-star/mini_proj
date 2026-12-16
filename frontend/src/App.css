@@ -1,6 +1,4 @@
-/* ==========================================================================
-   TALENTPULSE // CLEAN NAUKRI & LINKEDIN STYLE DESIGN SYSTEM
-   ========================================================================== */
+/* TalentPulse layout and component styles */
 
 .app-wrapper {
   min-height: 100vh;
@@ -8,7 +6,7 @@
   flex-direction: column;
 }
 
-/* 1. Top Navbar */
+/* Top Navbar */
 .navbar {
   background: #ffffff;
   border-bottom: 1px solid #e0e0e0;
@@ -148,7 +146,7 @@
   border: 1px solid #e9d5ff;
 }
 
-/* 2. Search Bar Banner */
+/* Search Bar Banner */
 .search-banner {
   background: #ffffff;
   border-bottom: 1px solid #e0e0e0;
@@ -250,7 +248,7 @@
   border-color: #0a66c2;
 }
 
-/* 3. Main Workspace */
+/* Main Workspace */
 .main-content {
   max-width: 1200px;
   margin: 20px auto 40px;
@@ -565,7 +563,7 @@
   border-top: 1px solid #f1f5f9;
 }
 
-/* 4. LinkedIn Jobs Card Specifics */
+/* Job Card Styles */
 .job-card {
   padding: 22px 24px;
   border-left: 4px solid #0a66c2;
@@ -663,7 +661,7 @@
   flex-wrap: wrap;
 }
 
-/* 5. Modals & Detail Layouts (Pixel-Perfect Alignment & Spacing) */
+/* Modals and Detail Layouts */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -919,9 +917,7 @@
   margin-top: auto;
 }
 
-/* ==========================================================================
-   ROLE-BASED LOGIN PORTAL & DUAL DASHBOARD STYLES
-   ========================================================================== */
+/* Role-based Login Portal and Dashboard Styles */
 
 /* Role-Based Landing / Login Portal */
 .auth-portal-hero {
