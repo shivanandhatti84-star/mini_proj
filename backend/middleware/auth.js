@@ -1,11 +1,9 @@
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 
-// 256-bit secret key (HS256 symmetric)
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecret_valence_jwt_key_2026_secure';
 const JWT_ALGORITHM = 'HS256';
 
-// In-memory revocation deny-list for tokens revoked before expiry (e.g. admin revocation, logout)
 const tokenDenyList = new Set();
 
 /**
@@ -35,7 +33,6 @@ const verifyToken = (req, res, next) => {
 
   const token = authHeader.split(' ')[1];
 
-  // Check revocation deny-list
   if (tokenDenyList.has(token)) {
     return res.status(401).json({
       success: false,
@@ -44,12 +41,10 @@ const verifyToken = (req, res, next) => {
   }
 
   try {
-    // Strictly pin algorithm to HS256 to reject 'none' or public key forgery
     const decoded = jwt.verify(token, JWT_SECRET, {
       algorithms: [JWT_ALGORITHM]
     });
-    
-    // Decoded payload contains only { id, role, exp, iat }
+
     req.user = decoded;
     req.token = token;
     next();

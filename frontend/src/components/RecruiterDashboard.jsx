@@ -29,7 +29,6 @@ export default function RecruiterDashboard({
 }) {
   return (
     <>
-      {/* Recruiter Welcome Banner */}
       <section className="dashboard-banner">
         <div className="dashboard-banner-inner">
           <div className="dashboard-greeting">
@@ -65,7 +64,6 @@ export default function RecruiterDashboard({
         </div>
       </section>
 
-      {/* TAB A: Recruiter Candidate Search */}
       {recruiterViewTab === 'search' && (
         <>
           <section className="search-banner">
@@ -215,7 +213,6 @@ export default function RecruiterDashboard({
                 </div>
               </div>
 
-              {/* OS Parallel Sharded Indexing Engine (E3) */}
               <div className="stats-box" style={{ marginTop: '12px' }}>
                 <span style={{ fontSize: '12px', fontWeight: '700', color: '#0f172a', display: 'block', marginBottom: '8px' }}>
                   Sharded Index Engine
@@ -277,7 +274,6 @@ export default function RecruiterDashboard({
         </>
       )}
 
-      {/* TAB B: Job Postings Manager */}
       {recruiterViewTab === 'postings' && (
         <div className="main-content" style={{ flexDirection: 'column' }}>
           <div className="card" style={{ width: '100%', padding: '20px' }}>
@@ -321,7 +317,6 @@ export default function RecruiterDashboard({
         </div>
       )}
 
-      {/* TAB C: Applicants Inbox */}
       {recruiterViewTab === 'applicants' && (
         <div className="main-content" style={{ flexDirection: 'column' }}>
           <div className="card" style={{ width: '100%', padding: '20px' }}>

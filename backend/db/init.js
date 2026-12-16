@@ -7,11 +7,9 @@ const initDatabase = async () => {
     console.log('Initializing database tables...');
     const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf-8');
     
-    // Execute schema statements
     await pool.query(schemaSql);
     console.log('Tables created or verified.');
 
-    // Seed basic skill aliases if table is empty
     const { rows: aliasRows } = await query('SELECT COUNT(*) FROM skill_aliases');
     if (parseInt(aliasRows[0].count, 10) === 0) {
       console.log('Seeding initial skill aliases...');
@@ -45,12 +43,10 @@ const initDatabase = async () => {
       console.log(`Seeded ${seedAliases.length} skill aliases.`);
     }
 
-    // Seed canonical skills master list if empty
     const { rows: skillRows } = await query('SELECT COUNT(*) FROM skills');
     if (parseInt(skillRows[0].count, 10) === 0) {
       console.log('Seeding canonical skills master list...');
       const seedSkills = [
-        // Frontend
         { name: 'JavaScript',   category: 'Frontend' },
         { name: 'TypeScript',   category: 'Frontend' },
         { name: 'React',        category: 'Frontend' },
@@ -59,7 +55,6 @@ const initDatabase = async () => {
         { name: 'HTML5',        category: 'Frontend' },
         { name: 'CSS3',         category: 'Frontend' },
         { name: 'Next.js',      category: 'Frontend' },
-        // Backend
         { name: 'Node.js',      category: 'Backend' },
         { name: 'Python',       category: 'Backend' },
         { name: 'Django',       category: 'Backend' },
@@ -69,13 +64,11 @@ const initDatabase = async () => {
         { name: 'Spring Boot',  category: 'Backend' },
         { name: 'REST API',     category: 'Backend' },
         { name: 'GraphQL',      category: 'Backend' },
-        // Databases
         { name: 'PostgreSQL',   category: 'Database' },
         { name: 'MongoDB',      category: 'Database' },
         { name: 'MySQL',        category: 'Database' },
         { name: 'Redis',        category: 'Database' },
         { name: 'Elasticsearch',category: 'Database' },
-        // DevOps & Cloud
         { name: 'Docker',       category: 'DevOps' },
         { name: 'Kubernetes',   category: 'DevOps' },
         { name: 'Terraform',    category: 'DevOps' },
@@ -84,7 +77,6 @@ const initDatabase = async () => {
         { name: 'Amazon Web Services', category: 'Cloud' },
         { name: 'Google Cloud', category: 'Cloud' },
         { name: 'Azure',        category: 'Cloud' },
-        // AI/ML
         { name: 'Machine Learning',      category: 'AI/ML' },
         { name: 'Artificial Intelligence', category: 'AI/ML' },
         { name: 'TensorFlow',   category: 'AI/ML' },
@@ -100,7 +92,6 @@ const initDatabase = async () => {
       console.log(`Seeded ${seedSkills.length} canonical skills.`);
     }
 
-    // Seed sample candidates if empty
     const { rows: candRows } = await query('SELECT COUNT(*) FROM candidates');
     if (parseInt(candRows[0].count, 10) === 0) {
       console.log('Seeding sample candidates...');
@@ -154,7 +145,6 @@ const initDatabase = async () => {
       console.log(`Seeded ${sampleCandidates.length} sample candidates.`);
     }
 
-    // Seed default users for all 3 roles (Candidate, Recruiter, System Administrator)
     const bcrypt = require('bcryptjs');
     const { rows: userRows } = await query('SELECT COUNT(*) FROM users');
     if (parseInt(userRows[0].count, 10) === 0) {
@@ -195,7 +185,6 @@ const initDatabase = async () => {
       console.log('Seeded 3 default users (candidate, recruiter, system_administrator).');
     }
 
-    // Seed sample LinkedIn job postings (from Kaggle arshkon/linkedin-job-postings format)
     const { rows: jobRows } = await query('SELECT COUNT(*) FROM jobs');
     if (parseInt(jobRows[0].count, 10) === 0) {
       console.log('Seeding initial LinkedIn job postings...');
@@ -305,7 +294,6 @@ const initDatabase = async () => {
 
 module.exports = initDatabase;
 
-// Run directly if called from command line
 if (require.main === module) {
   require('dotenv').config();
   initDatabase()

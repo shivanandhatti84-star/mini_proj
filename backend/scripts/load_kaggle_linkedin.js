@@ -15,7 +15,6 @@ const readline = require('readline');
 require('dotenv').config();
 const { pool, query } = require('../config/db');
 
-// Expanded high-fidelity dataset sample matching arshkon/linkedin-job-postings schema
 const REAL_LINKEDIN_DATASET_SAMPLE = [
   {
     job_id: '3757940110',
@@ -161,7 +160,6 @@ async function loadKaggleDataset() {
       }
       if (count >= 500) break; // Ingest up to 500 rows to respect free tier storage
 
-      // Simple CSV split (handling commas inside quotes)
       const matches = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
       if (matches && matches.length >= 4) {
         const clean = matches.map(m => m.replace(/^"|"$/g, '').trim());

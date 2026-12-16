@@ -1,7 +1,6 @@
 const applicationService = require('../services/applicationService');
 const { handleControllerError } = require('../utils/controllerHelper');
 
-// POST /api/applications
 exports.applyToJob = async (req, res) => {
   try {
     const result = await applicationService.applyToJob({
@@ -19,7 +18,6 @@ exports.applyToJob = async (req, res) => {
   }
 };
 
-// GET /api/applications/my
 exports.getMyApplications = async (req, res) => {
   try {
     const rows = await applicationService.getMyApplications(req.user.id);
@@ -29,7 +27,6 @@ exports.getMyApplications = async (req, res) => {
   }
 };
 
-// GET /api/applications/recent
 exports.getRecentApplications = async (req, res) => {
   try {
     const rows = await applicationService.getRecentApplications();
@@ -39,7 +36,6 @@ exports.getRecentApplications = async (req, res) => {
   }
 };
 
-// GET /api/applications/:id/resume
 exports.downloadResume = async (req, res) => {
   try {
     const { filePath, filename, mimeType } = await applicationService.getResumeFile({

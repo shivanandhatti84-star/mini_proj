@@ -1,7 +1,6 @@
 const searchService = require('../services/searchService');
 const { handleControllerError } = require('../utils/controllerHelper');
 
-// GET /api/search
 exports.searchCandidates = async (req, res) => {
   try {
     const { q, location, min_exp, limit } = req.query;
@@ -13,7 +12,6 @@ exports.searchCandidates = async (req, res) => {
   }
 };
 
-// GET /api/search/logs
 exports.getSearchLogs = async (req, res) => {
   try {
     const logs = await searchService.getSearchLogs();

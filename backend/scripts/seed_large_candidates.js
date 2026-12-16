@@ -109,7 +109,6 @@ async function seedLargeCandidatePool(count = 200) {
     const loc = LOCATIONS[i % LOCATIONS.length];
     const profile = PROFILES[i % PROFILES.length];
 
-    // Experience with realistic variations (1 to 11 years)
     const exp = Math.max(1.0, +(profile.minExp + ((i % 5) - 2) * 0.8).toFixed(1));
     const headline = profile.headlineTpl;
     const resumeText = profile.resumeTpl(fullName, exp);
@@ -125,7 +124,6 @@ async function seedLargeCandidatePool(count = 200) {
     });
   }
 
-  // Insert in batches of 50
   const chunkSize = 50;
   let inserted = 0;
 

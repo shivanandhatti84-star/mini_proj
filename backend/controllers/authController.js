@@ -1,7 +1,6 @@
 const authService = require('../services/authService');
 const { handleControllerError } = require('../utils/controllerHelper');
 
-// POST /api/auth/register
 exports.register = async (req, res) => {
   try {
     const result = await authService.register(req.body);
@@ -15,7 +14,6 @@ exports.register = async (req, res) => {
   }
 };
 
-// POST /api/auth/login
 exports.login = async (req, res) => {
   try {
     const result = await authService.login(req.body);
@@ -29,7 +27,6 @@ exports.login = async (req, res) => {
   }
 };
 
-// POST /api/auth/logout
 exports.logout = async (req, res) => {
   try {
     await authService.logout(req.token);
@@ -42,7 +39,6 @@ exports.logout = async (req, res) => {
   }
 };
 
-// GET /api/auth/me
 exports.getMe = async (req, res) => {
   try {
     const user = await authService.getProfile(req.user.id);
@@ -52,7 +48,6 @@ exports.getMe = async (req, res) => {
   }
 };
 
-// GET /api/auth/users
 exports.getAllUsers = async (req, res) => {
   try {
     const users = await authService.listUsers();

@@ -1,7 +1,6 @@
 const candidateService = require('../services/candidateService');
 const { handleControllerError } = require('../utils/controllerHelper');
 
-// GET /api/candidates
 exports.getAllCandidates = async (req, res) => {
   try {
     const candidates = await candidateService.listCandidates(req.query);
@@ -15,7 +14,6 @@ exports.getAllCandidates = async (req, res) => {
   }
 };
 
-// GET /api/candidates/:id
 exports.getCandidateById = async (req, res) => {
   try {
     const candidate = await candidateService.getCandidateById(req.params.id);
@@ -25,7 +23,6 @@ exports.getCandidateById = async (req, res) => {
   }
 };
 
-// POST /api/candidates
 exports.createCandidate = async (req, res) => {
   try {
     const created = await candidateService.createCandidate(req.body);
@@ -39,7 +36,6 @@ exports.createCandidate = async (req, res) => {
   }
 };
 
-// DELETE /api/candidates/:id
 exports.deleteCandidate = async (req, res) => {
   try {
     await candidateService.deleteCandidate(req.params.id);

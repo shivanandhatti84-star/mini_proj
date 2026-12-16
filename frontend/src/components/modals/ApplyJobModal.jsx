@@ -156,7 +156,6 @@ export default function ApplyJobModal({
           <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
-        {/* Stepper Bar */}
         <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', flexShrink: 0 }}>
           <button
             type="button"

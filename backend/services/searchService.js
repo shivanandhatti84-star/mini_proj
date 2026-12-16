@@ -6,7 +6,6 @@ const { globalIndex, tokenizeText } = require('../engine/invertedIndex');
 const { getRoleCacheKey } = require('../middleware/auth');
 const AppError = require('../utils/AppError');
 
-// Role-based result cache: keyed by role + hashed params, NOT by user token
 const roleResultCache = new Map();
 const CACHE_TTL_MS = 60 * 1000;
 
@@ -61,7 +60,6 @@ async function searchCandidates({ q, location, min_exp, limit = 20, role = 'publ
     throw new AppError('Please provide at least a query (q), location, or min_exp filter.', 400);
   }
 
-  // Check role-based result cache
   const cacheKey = getRoleCacheKey(role, 'candidates', { q, location, min_exp, limit });
   if (roleResultCache.has(cacheKey)) {
     const cached = roleResultCache.get(cacheKey);
@@ -131,7 +129,6 @@ async function searchCandidates({ q, location, min_exp, limit = 20, role = 'publ
   const [seconds, nanoseconds] = process.hrtime(startTime);
   const executionTimeMs = Number((seconds * 1000 + nanoseconds / 1e6).toFixed(2));
 
-  // Fire-and-forget latency benchmark log
   searchRepository.logSearch({
     queryText: q || '',
     filters: { location, min_exp, limit: kLimit },

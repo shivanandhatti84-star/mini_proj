@@ -19,12 +19,10 @@ const indexRoutes = require('./routes/indexRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Basic Health Check Route
 app.get('/', (req, res) => {
   res.json({
     status: 'ok',
@@ -40,7 +38,6 @@ app.get('/', (req, res) => {
   });
 });
 
-// Database Connection Test Route
 app.get('/api/db-test', async (req, res) => {
   try {
     const result = await query('SELECT NOW() as current_time, version() as pg_version');
@@ -54,7 +51,6 @@ app.get('/api/db-test', async (req, res) => {
   }
 });
 
-// Mount Resource Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/candidates', candidateRoutes);
 app.use('/api/jobs', jobRoutes);
@@ -62,16 +58,12 @@ app.use('/api/search', searchRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/index', indexRoutes);
 
-// Start Server, Connect Database & Initialize Schema
 const startServer = async () => {
   try {
-    // Verify PostgreSQL connection
     await connectDB();
 
-    // Ensure schema and tables exist
     await initDatabase();
 
-    // Pre-warm in-memory search index, jobs cache, index version, and worker threads
     const warmStart = Date.now();
     await Promise.all([
       warmSearchEngine(true),
@@ -81,7 +73,6 @@ const startServer = async () => {
     warmWorkerPool(4);
     console.log(`Search engine, jobs cache, and 4 worker threads pre-warmed in ${Date.now() - warmStart}ms`);
 
-    // Start Express server
     app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
       console.log(`Search API: http://localhost:${PORT}/api/search?q=react`);

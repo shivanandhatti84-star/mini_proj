@@ -22,7 +22,6 @@ export default function CandidateDashboard({
 }) {
   return (
     <>
-      {/* Candidate Welcome Banner */}
       <section className="dashboard-banner">
         <div className="dashboard-banner-inner">
           <div className="dashboard-greeting">
@@ -47,7 +46,6 @@ export default function CandidateDashboard({
         </div>
       </section>
 
-      {/* TAB A: Job Hiring Cards */}
       {candidateViewTab === 'jobs' && (
         <>
           <section className="search-banner">
@@ -169,7 +167,6 @@ export default function CandidateDashboard({
         </>
       )}
 
-      {/* TAB B: My Applications Tracker */}
       {candidateViewTab === 'my-applications' && (
         <div className="main-content" style={{ flexDirection: 'column' }}>
           <div className="card" style={{ width: '100%', padding: '20px' }}>

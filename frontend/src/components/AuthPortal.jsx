@@ -22,7 +22,6 @@ export default function AuthPortal({
       </div>
 
       <div className="portal-card">
-        {/* Role Selector Tabs */}
         <div className="role-tab-group">
           <button
             type="button"
@@ -43,7 +42,6 @@ export default function AuthPortal({
           </button>
         </div>
 
-        {/* Sub-Tabs: Sign In vs Sign Up */}
         <div className="auth-tabs">
           <button
             type="button"
@@ -126,7 +124,6 @@ export default function AuthPortal({
             {authMode === 'login' ? `Login as ${selectedAuthRole}` : `Create ${selectedAuthRole} Account`}
           </button>
 
-          {/* Demo Accounts */}
           <div className="demo-login-box">
             <span style={{ fontSize: '11px', fontWeight: '700', color: '#475569', textTransform: 'uppercase' }}>
               Demo Accounts:

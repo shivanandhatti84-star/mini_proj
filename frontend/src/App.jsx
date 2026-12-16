@@ -12,26 +12,21 @@ import ApplyJobModal from './components/modals/ApplyJobModal';
 import ApplicationDetailModal from './components/modals/ApplicationDetailModal';
 
 export default function App() {
-  // Auth State
   const [token, setToken] = useState(localStorage.getItem('token') || '');
   const [currentUser, setCurrentUser] = useState(null);
 
-  // Auth Portal Form State
   const [selectedAuthRole, setSelectedAuthRole] = useState('candidate');
   const [authMode, setAuthMode] = useState('login');
   const [authFormData, setAuthFormData] = useState({ name: '', email: '', password: '', company: '' });
   const [authError, setAuthError] = useState('');
 
-  // Candidate Dashboard State
   const [candidateViewTab, setCandidateViewTab] = useState('jobs');
   const [myApplications, setMyApplications] = useState([]);
   const [appliedJobIds, setAppliedJobIds] = useState(new Set());
 
-  // Recruiter Dashboard State
   const [recruiterViewTab, setRecruiterViewTab] = useState('search');
   const [recentApplications, setRecentApplications] = useState([]);
 
-  // Job Search State
   const [jobs, setJobs] = useState([]);
   const [jobQuery, setJobQuery] = useState('');
   const [jobLocation, setJobLocation] = useState('');
@@ -41,7 +36,6 @@ export default function App() {
   const [selectedApplication, setSelectedApplication] = useState(null);
   const [isPostJobOpen, setIsPostJobOpen] = useState(false);
 
-  // Candidate Search State
   const [query, setQuery] = useState('');
   const [location, setLocation] = useState('');
   const [minExp, setMinExp] = useState('');
@@ -50,7 +44,6 @@ export default function App() {
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [isAddCandidateOpen, setIsAddCandidateOpen] = useState(false);
 
-  // Index & Loading State
   const [loading, setLoading] = useState(false);
   const [indexVersion, setIndexVersion] = useState(null);
   const [isRebuildingIndex, setIsRebuildingIndex] = useState(false);

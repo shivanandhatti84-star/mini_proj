@@ -23,14 +23,12 @@ class MinHeap {
       this.heap.push(element);
       this._bubbleUp(this.heap.length - 1);
     } else if (element.score > this.heap[0].score) {
-      // Replace root if current element has higher score
       this.heap[0] = element;
       this._sinkDown(0);
     }
   }
 
   getSortedResults() {
-    // Return sorted in descending order (highest score first)
     return [...this.heap].sort((a, b) => b.score - a.score);
   }
 

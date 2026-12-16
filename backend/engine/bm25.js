@@ -11,12 +11,10 @@
 const K1 = 1.5;
 const B = 0.75;
 
-// Calculate Robertson-Sparck Jones Inverse Document Frequency (IDF)
 function calculateIDF(totalDocs, docFrequency) {
   return Math.log(1 + (totalDocs - docFrequency + 0.5) / (docFrequency + 0.5));
 }
 
-// Compute BM25 term weight
 function computeTermBM25(tf, docLength, avgDocLength, idf) {
   if (tf <= 0) return 0;
   const numerator = tf * (K1 + 1);
@@ -24,7 +22,6 @@ function computeTermBM25(tf, docLength, avgDocLength, idf) {
   return idf * (numerator / denominator);
 }
 
-// Score a candidate against normalized query tokens using BM25
 function scoreCandidateBM25({ candidate, queryTokens, idfMap, avgDocLength }) {
   let score = 0;
   const meta = candidate._meta;
@@ -46,7 +43,6 @@ function scoreCandidateBM25({ candidate, queryTokens, idfMap, avgDocLength }) {
   for (const token of queryTokens) {
     const idf = idfMap.get(token) || 1.2;
 
-    // Term frequency in resume body (weight: 1.0) - O(1) lookup when precomputed
     let tf = 0;
     if (meta) {
       tf = meta.resumeTfMap.get(token) || 0;
@@ -56,13 +52,11 @@ function scoreCandidateBM25({ candidate, queryTokens, idfMap, avgDocLength }) {
     }
     const bodyScore = computeTermBM25(tf, docLength, avgDocLength, idf);
 
-    // Exact skill field match (weight: 4.0 boost)
     let skillBoost = 0;
     if (lowerSkillsSet.has(token)) {
       skillBoost = idf * 4.0;
     }
 
-    // Headline field match (weight: 2.5 boost)
     let headlineBoost = 0;
     if (lowerHeadline.includes(token)) {
       headlineBoost = idf * 2.5;
@@ -71,7 +65,6 @@ function scoreCandidateBM25({ candidate, queryTokens, idfMap, avgDocLength }) {
     score += (bodyScore + skillBoost + headlineBoost);
   }
 
-  // Experience relevance prior (logarithmic scaling)
   const expYears = Number(candidate.years_of_experience) || 0;
   const expPrior = Math.log1p(expYears) * 0.8;
 

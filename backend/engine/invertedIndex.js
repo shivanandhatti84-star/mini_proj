@@ -103,7 +103,6 @@ class InvertedIndex {
 
     this.avgDocLength = this.totalDocs > 0 ? totalTokens / this.totalDocs : 0;
 
-    // Compute IDF for all terms in the vocabulary
     for (const [term, docSet] of this.index.entries()) {
       const idf = calculateIDF(this.totalDocs, docSet.size);
       this.idfMap.set(term, idf);
@@ -112,7 +111,6 @@ class InvertedIndex {
     this.isBuilt = true;
   }
 
-  // Retrieve candidate IDs matching any of the query tokens
   getCandidateIdsForTokens(tokens) {
     const matchingIds = new Set();
     for (const token of tokens) {
@@ -144,7 +142,6 @@ class InvertedIndex {
   }
 }
 
-// Global Singleton Instance
 const globalIndex = new InvertedIndex();
 
 module.exports = {

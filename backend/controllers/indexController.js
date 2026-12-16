@@ -1,7 +1,6 @@
 const indexService = require('../services/indexService');
 const { handleControllerError } = require('../utils/controllerHelper');
 
-// POST /api/index/rebuild
 exports.rebuildIndex = async (req, res) => {
   try {
     const shards = req.body.shards || 4;
@@ -12,7 +11,6 @@ exports.rebuildIndex = async (req, res) => {
   }
 };
 
-// GET /api/index/status
 exports.getIndexStatus = async (req, res) => {
   try {
     const status = await indexService.getIndexStatus();

@@ -7,16 +7,11 @@ require('dotenv').config();
 const { pool, query } = require('../config/db');
 
 const COMPANIES = [
-  // Tech Giants
   'Google', 'Microsoft', 'Amazon Web Services', 'Apple', 'Meta', 'Netflix',
-  // Cloud, SaaS & Fintech
   'Stripe', 'Salesforce', 'Snowflake', 'Databricks', 'Uber', 'Airbnb',
   'Atlassian', 'Adobe', 'Shopify', 'PayPal', 'Twilio', 'Spotify', 'GitHub',
-  // AI & Hardware
   'NVIDIA', 'OpenAI Ecosystem', 'Qualcomm', 'Intel', 'AMD',
-  // Enterprise & Infrastructure
   'Cisco', 'Oracle', 'IBM', 'VMware', 'Palo Alto Networks', 'Cloudflare',
-  // Top Startups & Fintech Unicorns
   'Razorpay', 'CRED', 'Zerodha', 'Swiggy', 'Zomato', 'Postman',
   'PhonePe', 'Flipkart', 'Zepto', 'Meesho', 'Coinbase', 'Datadog'
 ];
@@ -137,7 +132,6 @@ async function seedLinkedInDataset(totalCount = 250) {
     const salary = SALARIES[i % SALARIES.length];
     const jobId = String(baseJobId + i);
 
-    // Random realistic variation
     const views = Math.floor(Math.random() * 3500) + 250;
     const applies = Math.floor(views * (Math.random() * 0.12 + 0.03));
     const expVariation = Math.max(1, roleDef.minExp + (i % 3 === 0 ? 1 : i % 3 === 1 ? -0.5 : 0));
@@ -158,7 +152,6 @@ async function seedLinkedInDataset(totalCount = 250) {
     });
   }
 
-  // Insert in chunks of 50 to avoid query size limits while maximizing throughput
   const chunkSize = 50;
   let inserted = 0;
 

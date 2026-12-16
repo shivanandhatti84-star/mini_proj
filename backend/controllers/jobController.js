@@ -1,7 +1,6 @@
 const jobService = require('../services/jobService');
 const { handleControllerError } = require('../utils/controllerHelper');
 
-// GET /api/jobs
 exports.getAllJobs = async (req, res) => {
   try {
     const jobs = await jobService.listJobs(req.query);
@@ -15,7 +14,6 @@ exports.getAllJobs = async (req, res) => {
   }
 };
 
-// GET /api/jobs/:id
 exports.getJobById = async (req, res) => {
   try {
     const job = await jobService.getJobById(req.params.id);
@@ -25,7 +23,6 @@ exports.getJobById = async (req, res) => {
   }
 };
 
-// POST /api/jobs
 exports.createJob = async (req, res) => {
   try {
     const created = await jobService.createJob(req.body);
