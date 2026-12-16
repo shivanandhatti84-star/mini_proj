@@ -3,8 +3,6 @@ import { getInitials } from '../utils/formatters';
 
 export default function Navbar({
   currentUser,
-  showApiKeysPage,
-  onToggleApiKeysPage,
   onLogout,
   onSelectAuthRole
 }) {
@@ -12,7 +10,7 @@ export default function Navbar({
     <header className="navbar">
       <div className="navbar-inner">
         <div className="navbar-left">
-          <div className="navbar-brand" onClick={() => showApiKeysPage && onToggleApiKeysPage(false)}>
+          <div className="navbar-brand">
             <div className="brand-badge">in</div>
             <div>
               <span className="brand-title">TalentPulse</span>
@@ -22,16 +20,6 @@ export default function Navbar({
                   : 'Career & Hiring Portal'}
               </span>
             </div>
-          </div>
-
-          <div className="nav-links">
-            <button
-              type="button"
-              className={`nav-tab ${showApiKeysPage ? 'active' : ''}`}
-              onClick={() => onToggleApiKeysPage(!showApiKeysPage)}
-            >
-              🔑 API Keys & Endpoints
-            </button>
           </div>
         </div>
 

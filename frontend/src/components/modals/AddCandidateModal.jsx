@@ -32,8 +32,8 @@ export default function AddCandidateModal({ isOpen, onClose, onSuccess }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-window" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="modal-title">Deposit Candidate to Index</h3>
-          <button className="modal-close-btn" onClick={onClose}>✕</button>
+          <h3 className="modal-title">Add Candidate</h3>
+          <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -75,7 +75,7 @@ export default function AddCandidateModal({ isOpen, onClose, onSuccess }) {
             </div>
 
             <div className="form-group-clean">
-              <label>Resume Transcript *</label>
+              <label>Resume Summary *</label>
               <textarea name="resume_text" rows="4" required className="form-control" placeholder="Paste resume qualifications..." />
             </div>
           </div>

@@ -43,7 +43,7 @@ export default function PostJobModal({
       <div className="modal-window" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="modal-title">Post New Job Requirement</h3>
-          <button className="modal-close-btn" onClick={onClose}>✕</button>
+          <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
         <form onSubmit={handleSubmit}>

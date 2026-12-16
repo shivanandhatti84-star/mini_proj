@@ -33,9 +33,9 @@ export default function RecruiterDashboard({
       <section className="dashboard-banner">
         <div className="dashboard-banner-inner">
           <div className="dashboard-greeting">
-            <h2>Recruiter Command Center 💼</h2>
+            <h2>Recruiter Dashboard</h2>
             <p>
-              Hiring for <strong>{currentUser.company || 'Enterprise Talent'}</strong>. Search candidate dossiers with BM25 algorithmic scoring or publish new openings.
+              Hiring for <strong>{currentUser.company || 'your team'}</strong>. Search candidates by skill or post new job openings.
             </p>
           </div>
 
@@ -44,19 +44,19 @@ export default function RecruiterDashboard({
               className={`view-tab-btn ${recruiterViewTab === 'search' ? 'active' : ''}`}
               onClick={() => setRecruiterViewTab('search')}
             >
-              👥 Candidate Search
+              Candidate Search
             </button>
             <button
               className={`view-tab-btn ${recruiterViewTab === 'postings' ? 'active' : ''}`}
               onClick={() => setRecruiterViewTab('postings')}
             >
-              💼 Job Postings ({jobs.length})
+              Job Postings ({jobs.length})
             </button>
             <button
               className={`view-tab-btn ${recruiterViewTab === 'applicants' ? 'active' : ''}`}
               onClick={() => setRecruiterViewTab('applicants')}
             >
-              📥 Applicants Inbox ({recentApplications.length})
+              Applicants ({recentApplications.length})
             </button>
             <button className="btn-primary" onClick={onOpenPostJob}>
               + Post New Job
@@ -207,7 +207,7 @@ export default function RecruiterDashboard({
                 </div>
                 <div className="stat-row">
                   <span>Execution Time:</span>
-                  <strong>{candidateMetrics.latency !== null ? `${candidateMetrics.latency} ms` : '—'}</strong>
+                  <strong>{candidateMetrics.latency !== null ? `${candidateMetrics.latency} ms` : '-'}</strong>
                 </div>
                 <div className="stat-row">
                   <span>Token Aliases:</span>
@@ -218,7 +218,7 @@ export default function RecruiterDashboard({
               {/* OS Parallel Sharded Indexing Engine (E3) */}
               <div className="stats-box" style={{ marginTop: '12px' }}>
                 <span style={{ fontSize: '12px', fontWeight: '700', color: '#0f172a', display: 'block', marginBottom: '8px' }}>
-                  ⚡ OS Sharded Index Engine (E3)
+                  Sharded Index Engine
                 </span>
                 <div className="stat-row">
                   <span>Active Manifest:</span>
@@ -243,7 +243,7 @@ export default function RecruiterDashboard({
                   onClick={onRebuildIndex}
                   disabled={isRebuildingIndex}
                 >
-                  {isRebuildingIndex ? '⚡ Running 4 Worker Threads...' : '⚡ Rebuild Parallel Index'}
+                  {isRebuildingIndex ? 'Running 4 Worker Threads...' : 'Rebuild Parallel Index'}
                 </button>
               </div>
 
@@ -326,17 +326,17 @@ export default function RecruiterDashboard({
         <div className="main-content" style={{ flexDirection: 'column' }}>
           <div className="card" style={{ width: '100%', padding: '20px' }}>
             <h3 style={{ marginBottom: '12px', color: '#0f172a' }}>
-              📥 Received Job Applications Inbox
+              Received Job Applications
             </h3>
             <p style={{ fontSize: '13px', color: '#64748b', marginBottom: '18px' }}>
-              Candidates who clicked "Easy Apply" on your job openings.
+              Candidates who applied to your open job postings.
             </p>
 
             {recentApplications.length === 0 ? (
               <div className="empty-box">
-                <h4>No Applications in Inbox</h4>
+                <h4>No Applications Yet</h4>
                 <p style={{ color: '#64748b', fontSize: '13px' }}>
-                  When candidates apply to jobs, their dossiers and contact info will appear here.
+                  Candidate applications and contact details will appear here once submitted.
                 </p>
               </div>
             ) : (
@@ -364,7 +364,7 @@ export default function RecruiterDashboard({
                         )}
                       </td>
                       <td><strong>{app.job_title}</strong> ({app.job_company})</td>
-                      <td>{app.years_of_experience || 0} yrs • {app.applicant_location}</td>
+                      <td>{app.years_of_experience || 0} yrs | {app.applicant_location}</td>
                       <td>
                         {app.resume_filename ? (
                           <button
@@ -372,10 +372,10 @@ export default function RecruiterDashboard({
                             style={{ fontSize: '11px', padding: '3px 8px' }}
                             onClick={() => openResumePdf(app.id, token)}
                           >
-                            📄 View PDF
+                            View PDF
                           </button>
                         ) : (
-                          <span style={{ fontSize: '11px', color: '#94a3b8' }}>—</span>
+                          <span style={{ fontSize: '11px', color: '#94a3b8' }}>-</span>
                         )}
                       </td>
                       <td>

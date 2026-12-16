@@ -14,37 +14,37 @@ export default function ApplicationDetailModal({ application, token, onClose }) 
               Applied for <strong>{application.job_title}</strong> at {application.job_company}
             </span>
           </div>
-          <button className="modal-close-btn" onClick={onClose}>✕</button>
+          <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
         <div className="modal-body">
           <div className="detail-grid">
             <div className="detail-grid-item">
               <span className="detail-grid-label">Email</span>
-              <span className="detail-grid-val">✉️ {application.applicant_email}</span>
+              <span className="detail-grid-val">{application.applicant_email}</span>
             </div>
             <div className="detail-grid-item">
               <span className="detail-grid-label">Phone</span>
-              <span className="detail-grid-val">📞 {application.applicant_phone || 'Not provided'}</span>
+              <span className="detail-grid-val">{application.applicant_phone || 'Not provided'}</span>
             </div>
             <div className="detail-grid-item">
               <span className="detail-grid-label">Location</span>
-              <span className="detail-grid-val">📍 {application.applicant_location || 'Not Specified'}</span>
+              <span className="detail-grid-val">{application.applicant_location || 'Not Specified'}</span>
             </div>
             <div className="detail-grid-item">
               <span className="detail-grid-label">Experience</span>
-              <span className="detail-grid-val">💼 {application.years_of_experience} Years</span>
+              <span className="detail-grid-val">{application.years_of_experience} Years</span>
             </div>
             <div className="detail-grid-item">
               <span className="detail-grid-label">Current Role</span>
               <span className="detail-grid-val">
-                {application.current_title || '—'}{application.current_company ? ` @ ${application.current_company}` : ''}
+                {application.current_title || '-'}{application.current_company ? ` @ ${application.current_company}` : ''}
               </span>
             </div>
             <div className="detail-grid-item">
               <span className="detail-grid-label">Notice & Expected Pay</span>
               <span className="detail-grid-val">
-                {application.notice_period || '—'} • {application.expected_salary || 'Negotiable'}
+                {application.notice_period || '-'} | {application.expected_salary || 'Negotiable'}
               </span>
             </div>
           </div>
@@ -53,12 +53,12 @@ export default function ApplicationDetailModal({ application, token, onClose }) 
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               {application.linkedin_url && (
                 <a href={application.linkedin_url} target="_blank" rel="noreferrer" className="btn-outline" style={{ fontSize: '12px' }}>
-                  🔗 LinkedIn Profile
+                  LinkedIn Profile
                 </a>
               )}
               {application.portfolio_url && (
                 <a href={application.portfolio_url} target="_blank" rel="noreferrer" className="btn-outline" style={{ fontSize: '12px' }}>
-                  🌐 Portfolio / GitHub
+                  Portfolio / GitHub
                 </a>
               )}
             </div>
@@ -80,7 +80,7 @@ export default function ApplicationDetailModal({ application, token, onClose }) 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '10px 14px' }}>
               <span style={{ fontSize: '13px', color: '#0f172a' }}>
                 {application.resume_filename
-                  ? `📄 ${application.resume_filename} ${application.resume_size_bytes ? `(${formatBytes(application.resume_size_bytes)})` : ''}`
+                  ? `${application.resume_filename} ${application.resume_size_bytes ? `(${formatBytes(application.resume_size_bytes)})` : ''}`
                   : 'No PDF attached'}
               </span>
               {application.resume_filename && (

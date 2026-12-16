@@ -150,10 +150,10 @@ export default function ApplyJobModal({
           <div>
             <h3 className="modal-title">Apply to {job.title}</h3>
             <span className="modal-subtitle">
-              {job.company} • 📍 {job.location} • {job.work_type}
+              {job.company} | {job.location} | {job.work_type}
             </span>
           </div>
-          <button className="modal-close-btn" onClick={onClose}>✕</button>
+          <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
         {/* Stepper Bar */}
@@ -355,8 +355,8 @@ export default function ApplyJobModal({
                       textAlign: 'center'
                     }}
                   >
-                    <div style={{ fontSize: '28px', marginBottom: '8px' }}>
-                      {resumeFile ? '✅' : '📄'}
+                    <div style={{ fontSize: '13px', fontWeight: '600', color: resumeFile ? '#16a34a' : '#0a66c2', marginBottom: '6px' }}>
+                      {resumeFile ? 'PDF Selected' : 'Upload PDF Resume'}
                     </div>
                     <p style={{ fontSize: '13px', color: '#334155', marginBottom: '12px' }}>
                       {resumeFile
@@ -383,15 +383,15 @@ export default function ApplyJobModal({
                     </div>
                     <div className="detail-grid-item">
                       <span className="detail-grid-label">Contact</span>
-                      <span className="detail-grid-val">{formState.email} • {formState.phone}</span>
+                      <span className="detail-grid-val">{formState.email} | {formState.phone}</span>
                     </div>
                     <div className="detail-grid-item">
                       <span className="detail-grid-label">Location & Experience</span>
-                      <span className="detail-grid-val">{formState.location} • {formState.years_of_experience} yrs</span>
+                      <span className="detail-grid-val">{formState.location} | {formState.years_of_experience} yrs</span>
                     </div>
                     <div className="detail-grid-item">
                       <span className="detail-grid-label">Notice & Expected</span>
-                      <span className="detail-grid-val">{formState.notice_period} • {formState.expected_salary || 'Negotiable'}</span>
+                      <span className="detail-grid-val">{formState.notice_period} | {formState.expected_salary || 'Negotiable'}</span>
                     </div>
                   </div>
                 </div>
@@ -410,7 +410,7 @@ export default function ApplyJobModal({
                   Cancel
                 </button>
                 <button type="button" className="btn-primary" onClick={handleGoToStep2}>
-                  Next: Upload PDF Resume →
+                  Next: Upload PDF Resume
                 </button>
               </>
             ) : (
@@ -421,10 +421,10 @@ export default function ApplyJobModal({
                   onClick={() => { setError(''); setStep(1); }}
                   disabled={submitting}
                 >
-                  ← Back to Edit Details
+                  Back to Edit Details
                 </button>
                 <button type="submit" className="btn-primary" disabled={submitting}>
-                  {submitting ? 'Uploading PDF & Submitting...' : '✓ Confirm & Submit Application'}
+                  {submitting ? 'Uploading PDF & Submitting...' : 'Confirm & Submit Application'}
                 </button>
               </>
             )}
