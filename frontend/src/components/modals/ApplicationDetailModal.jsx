@@ -14,7 +14,7 @@ export default function ApplicationDetailModal({ application, token, onClose }) 
               Applied for <strong>{application.job_title}</strong> at {application.job_company}
             </span>
           </div>
-          <button className="modal-close-btn" onClick={onClose}>✕</button>
+          <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
         <div className="modal-body">
@@ -38,13 +38,13 @@ export default function ApplicationDetailModal({ application, token, onClose }) 
             <div className="detail-grid-item">
               <span className="detail-grid-label">Current Role</span>
               <span className="detail-grid-val">
-                {application.current_title || '—'}{application.current_company ? ` @ ${application.current_company}` : ''}
+                {application.current_title || '-'}{application.current_company ? ` @ ${application.current_company}` : ''}
               </span>
             </div>
             <div className="detail-grid-item">
               <span className="detail-grid-label">Notice & Expected Pay</span>
               <span className="detail-grid-val">
-                {application.notice_period || '—'} • {application.expected_salary || 'Negotiable'}
+                {application.notice_period || '-'} | {application.expected_salary || 'Negotiable'}
               </span>
             </div>
           </div>

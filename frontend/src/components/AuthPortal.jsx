@@ -17,7 +17,7 @@ export default function AuthPortal({
       <div className="portal-header">
         <h1 className="portal-title">Welcome to TalentPulse</h1>
         <p className="portal-subtitle">
-          The high-performance recruiter & candidate match portal. Choose your role below to sign in or create an account.
+          Sign in or create an account to browse engineering roles or search candidates.
         </p>
       </div>
 
@@ -30,7 +30,7 @@ export default function AuthPortal({
             onClick={() => { setSelectedAuthRole('candidate'); setAuthError(''); }}
           >
             <span className="role-tab-title">Candidate</span>
-            <span className="role-tab-sub">Seeking Engineering Jobs</span>
+            <span className="role-tab-sub">Browse engineering jobs</span>
           </button>
 
           <button
@@ -39,7 +39,7 @@ export default function AuthPortal({
             onClick={() => { setSelectedAuthRole('recruiter'); setAuthError(''); }}
           >
             <span className="role-tab-title">Recruiter</span>
-            <span className="role-tab-sub">Hiring Tech Talent</span>
+            <span className="role-tab-sub">Search and hire talent</span>
           </button>
         </div>
 
@@ -116,7 +116,7 @@ export default function AuthPortal({
               type="password"
               required
               className="form-control"
-              placeholder="••••••••"
+              placeholder="Enter password"
               value={authFormData.password}
               onChange={(e) => setAuthFormData({ ...authFormData, password: e.target.value })}
             />
@@ -126,10 +126,10 @@ export default function AuthPortal({
             {authMode === 'login' ? `Login as ${selectedAuthRole}` : `Create ${selectedAuthRole} Account`}
           </button>
 
-          {/* 1-Click Demo Logins */}
+          {/* Demo Accounts */}
           <div className="demo-login-box">
             <span style={{ fontSize: '11px', fontWeight: '700', color: '#475569', textTransform: 'uppercase' }}>
-              1-Click Instant Demo Login:
+              Demo Accounts:
             </span>
             <div className="demo-buttons">
               <button
@@ -138,7 +138,7 @@ export default function AuthPortal({
                 style={{ fontSize: '12px', padding: '5px 12px' }}
                 onClick={() => onQuickDemoLogin('candidate@example.com', 'Password123!')}
               >
-                Login as Candidate (Alice)
+                Candidate Demo (Alice)
               </button>
               <button
                 type="button"
@@ -146,7 +146,7 @@ export default function AuthPortal({
                 style={{ fontSize: '12px', padding: '5px 12px' }}
                 onClick={() => onQuickDemoLogin('recruiter@example.com', 'Password123!')}
               >
-                Login as Recruiter (Marcus)
+                Recruiter Demo (Marcus)
               </button>
             </div>
           </div>

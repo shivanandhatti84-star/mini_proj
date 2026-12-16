@@ -27,7 +27,7 @@ export default function CandidateDashboard({
         <div className="dashboard-banner-inner">
           <div className="dashboard-greeting">
             <h2>Welcome, {currentUser.name}</h2>
-            <p>Explore {jobs.length} verified engineering openings and track your application statuses in real time.</p>
+            <p>Browse {jobs.length} open engineering roles and check the status of your applications.</p>
           </div>
 
           <div className="view-tabs" style={{ margin: 0 }}>
@@ -150,7 +150,7 @@ export default function CandidateDashboard({
             <main className="results-column">
               <div className="card results-header-bar">
                 <span className="results-count">
-                  Showing <strong>{jobs.length}</strong> Job Hiring Cards
+                  Showing <strong>{jobs.length}</strong> open positions
                   {jobQuery && <span> matching <strong>"{jobQuery}"</strong></span>}
                 </span>
               </div>
@@ -174,17 +174,17 @@ export default function CandidateDashboard({
         <div className="main-content" style={{ flexDirection: 'column' }}>
           <div className="card" style={{ width: '100%', padding: '20px' }}>
             <h3 style={{ marginBottom: '12px', color: '#0f172a' }}>
-              My Submitted Job Applications
+              My Submitted Applications
             </h3>
             <p style={{ fontSize: '13px', color: '#64748b', marginBottom: '18px' }}>
-              Track your application status across top companies.
+              Check the current status of your job applications.
             </p>
 
             {myApplications.length === 0 ? (
               <div className="empty-box">
                 <h4>No Applications Submitted Yet</h4>
                 <p style={{ color: '#64748b', fontSize: '13px', margin: '8px 0 16px' }}>
-                  Browse the open job hiring cards and click "Easy Apply" to apply in one click!
+                  Browse open roles and click "Easy Apply" to submit an application.
                 </p>
                 <button className="btn-primary" onClick={() => setCandidateViewTab('jobs')}>
                   Browse Job Openings
@@ -222,7 +222,7 @@ export default function CandidateDashboard({
                             View PDF
                           </button>
                         ) : (
-                          <span style={{ fontSize: '11px', color: '#94a3b8' }}>—</span>
+                          <span style={{ fontSize: '11px', color: '#94a3b8' }}>-</span>
                         )}
                       </td>
                       <td>

@@ -13,7 +13,7 @@ export default function JobCard({ job, isAlreadyApplied, onSelectJob, onApply })
 
         {isAlreadyApplied ? (
           <span className="app-status-badge status-applied">
-            ✓ Applied
+            Applied
           </span>
         ) : (
           <span className="linkedin-source-badge">
@@ -23,13 +23,13 @@ export default function JobCard({ job, isAlreadyApplied, onSelectJob, onApply })
       </div>
 
       <div className="job-tags-row">
-        <span className="work-type-pill">{job.location} • {job.work_type}</span>
+        <span className="work-type-pill">{job.location} | {job.work_type}</span>
         {job.salary_info && <span className="salary-tag">{job.salary_info}</span>}
         <span style={{ fontSize: '12px', color: '#64748b' }}>
-          {job.min_experience} yrs min exp
+          {job.min_experience}+ yrs experience
         </span>
         <span style={{ fontSize: '12px', color: '#64748b' }}>
-          {job.views_count} views • {job.applies_count} applicants
+          {job.views_count} views | {job.applies_count} applicants
         </span>
       </div>
 
@@ -52,7 +52,7 @@ export default function JobCard({ job, isAlreadyApplied, onSelectJob, onApply })
 
         {isAlreadyApplied ? (
           <button className="btn-secondary" disabled style={{ cursor: 'default' }}>
-            ✓ Application Submitted
+            Application Submitted
           </button>
         ) : (
           <button className="btn-primary" onClick={() => onApply(job)}>

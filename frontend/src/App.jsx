@@ -109,12 +109,11 @@ export default function App() {
       if (data.success) {
         setIndexVersion(data.version);
         alert(
-          `Parallel Indexing Complete!\n` +
-          `• 4 Persistent Workers: ${data.workersWallMs}ms\n` +
-          `• K-Way Merge: ${data.mergeElapsedMs}ms\n` +
-          `• DB Version Publish: ${data.dbPublishMs}ms\n` +
-          `• Total Time: ${data.totalDurationMs}ms\n` +
-          `• Published Version #${data.version.version_number}`
+          `Index rebuild completed (Version #${data.version.version_number})\n` +
+          `Workers (4 threads): ${data.workersWallMs} ms\n` +
+          `Merge: ${data.mergeElapsedMs} ms\n` +
+          `DB publish: ${data.dbPublishMs} ms\n` +
+          `Total time: ${data.totalDurationMs} ms`
         );
         fetchCandidates(query, location, minExp);
       }
@@ -411,7 +410,7 @@ export default function App() {
       />
 
       <footer className="footer">
-        TalentPulse • Career & Hiring Portal • {jobs.length || 262} Live Engineering Opportunities
+        TalentPulse - Career & Hiring Portal | {jobs.length || 262} Open Engineering Roles
       </footer>
     </div>
   );

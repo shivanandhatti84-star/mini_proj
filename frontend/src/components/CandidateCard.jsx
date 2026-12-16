@@ -16,7 +16,7 @@ export default function CandidateCard({ candidate, companyName, onInspect }) {
             </span>
             {candidate.match_score !== undefined && candidate.match_score > 0 && (
               <span className="badge-match">
-                ★ Score: {candidate.match_score}
+                Score: {candidate.match_score}
               </span>
             )}
           </div>
@@ -27,7 +27,7 @@ export default function CandidateCard({ candidate, companyName, onInspect }) {
 
           <div className="candidate-meta-row">
             <div className="candidate-meta-item">
-              <span>{candidate.years_of_experience} Yrs Experience</span>
+              <span>{candidate.years_of_experience} yrs experience</span>
             </div>
             <div className="candidate-meta-item">
               <span>{candidate.location}</span>
@@ -51,7 +51,7 @@ export default function CandidateCard({ candidate, companyName, onInspect }) {
 
           <div className="candidate-actions">
             <button className="btn-outline" onClick={() => onInspect(candidate)}>
-              Inspect Dossier
+              View Profile
             </button>
             <a
               href={`mailto:${candidate.email}?subject=Job Opportunity at ${companyName || 'Our Company'}`}

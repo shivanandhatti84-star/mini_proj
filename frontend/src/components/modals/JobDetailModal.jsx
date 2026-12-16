@@ -16,10 +16,10 @@ export default function JobDetailModal({
           <div>
             <h3 className="modal-title">{job.title}</h3>
             <span className="modal-subtitle">
-              {job.company} • {job.location}
+              {job.company} | {job.location}
             </span>
           </div>
-          <button className="modal-close-btn" onClick={onClose}>✕</button>
+          <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
         <div className="modal-body">
@@ -38,12 +38,12 @@ export default function JobDetailModal({
             </div>
             <div className="detail-grid-item">
               <span className="detail-grid-label">Activity</span>
-              <span className="detail-grid-val">{job.views_count} views • {job.applies_count} applicants</span>
+              <span className="detail-grid-val">{job.views_count} views | {job.applies_count} applicants</span>
             </div>
           </div>
 
           <div>
-            <span className="detail-section-heading">Verified Tech Stack & Requirements</span>
+            <span className="detail-section-heading">Required Skills</span>
             <div className="candidate-skills-row">
               {(job.required_skills || []).map((s, idx) => (
                 <span key={idx} className="badge-skill">{s}</span>
@@ -52,7 +52,7 @@ export default function JobDetailModal({
           </div>
 
           <div>
-            <span className="detail-section-heading">Full Job Description & Expectations</span>
+            <span className="detail-section-heading">Job Description</span>
             <div className="detail-document-box">
               {job.description}
             </div>
@@ -64,7 +64,7 @@ export default function JobDetailModal({
           {currentUserRole === 'candidate' && (
             isAlreadyApplied ? (
               <button className="btn-secondary" disabled style={{ cursor: 'default' }}>
-                ✓ Application Submitted
+                Application Submitted
               </button>
             ) : (
               <button
@@ -74,7 +74,7 @@ export default function JobDetailModal({
                   onClose();
                 }}
               >
-                Easy Apply Now
+                Easy Apply
               </button>
             )
           )}

@@ -13,7 +13,7 @@ export default function CandidateDossierModal({ candidate, onClose }) {
               {candidate.headline}
             </span>
           </div>
-          <button className="modal-close-btn" onClick={onClose}>✕</button>
+          <button className="modal-close-btn" onClick={onClose}>&times;</button>
         </div>
 
         <div className="modal-body">
@@ -33,13 +33,13 @@ export default function CandidateDossierModal({ candidate, onClose }) {
             {candidate.match_score && (
               <div className="detail-grid-item">
                 <span className="detail-grid-label">Relevance Match</span>
-                <span className="detail-grid-val" style={{ color: '#16a34a' }}>★ Score {candidate.match_score}</span>
+                <span className="detail-grid-val" style={{ color: '#16a34a' }}>Score: {candidate.match_score}</span>
               </div>
             )}
           </div>
 
           <div>
-            <span className="detail-section-heading">Verified Competencies & Core Skills</span>
+            <span className="detail-section-heading">Core Skills</span>
             <div className="candidate-skills-row">
               {(candidate.skills || []).map((s, idx) => (
                 <span key={idx} className="badge-skill">{s}</span>
@@ -48,7 +48,7 @@ export default function CandidateDossierModal({ candidate, onClose }) {
           </div>
 
           <div>
-            <span className="detail-section-heading">Candidate Resume Transcript & Dossier</span>
+            <span className="detail-section-heading">Resume Summary</span>
             <div className="detail-document-box">
               {candidate.resume_text}
             </div>
