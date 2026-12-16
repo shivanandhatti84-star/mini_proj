@@ -6,51 +6,76 @@
 
 const { parentPort, workerData } = require('worker_threads');
 
+const TOKEN_PATTERN = /[a-z0-9.#+-]+/g;
+
 function tokenize(text) {
   if (!text) return [];
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9.#+ -]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean);
+  return String(text).toLowerCase().match(TOKEN_PATTERN) || [];
+}
+
+function compareEntries(a, b) {
+  if (a[0] < b[0]) return -1;
+  if (a[0] > b[0]) return 1;
+  return 0;
+}
+
+function appendTokens(text, tfMap) {
+  if (!text) return 0;
+  const matches = String(text).toLowerCase().match(TOKEN_PATTERN);
+  if (!matches) return 0;
+
+  for (let i = 0; i < matches.length; i++) {
+    const token = matches[i];
+    tfMap.set(token, (tfMap.get(token) || 0) + 1);
+  }
+  return matches.length;
 }
 
 function processPartition(shardId, documents) {
-  const startTime = Date.now();
+  const startTime = performance.now();
   const partialIndex = new Map(); // term -> Array<{ docId, tf }>
-  const docLengths = new Map();
+  const docLengths = new Array(documents.length);
+  const tfMap = new Map();
   let totalTokensInShard = 0;
 
-  for (const doc of documents) {
-    const rawText = `${doc.headline || ''} ${doc.resume_text || ''} ${(doc.skills || []).join(' ')}`;
-    const tokens = tokenize(rawText);
-    const docLength = tokens.length;
-    docLengths.set(doc.id, docLength);
-    totalTokensInShard += docLength;
+  for (let i = 0; i < documents.length; i++) {
+    const doc = documents[i];
+    tfMap.clear();
 
-    const tfMap = new Map();
-    for (const t of tokens) {
-      tfMap.set(t, (tfMap.get(t) || 0) + 1);
+    let docLength = 0;
+    docLength += appendTokens(doc.headline, tfMap);
+    docLength += appendTokens(doc.resume_text, tfMap);
+
+    const skills = doc.skills;
+    if (Array.isArray(skills) && skills.length > 0) {
+      for (let j = 0; j < skills.length; j++) {
+        docLength += appendTokens(skills[j], tfMap);
+      }
     }
 
+    docLengths[i] = [doc.id, docLength];
+    totalTokensInShard += docLength;
+
     for (const [term, tf] of tfMap.entries()) {
-      if (!partialIndex.has(term)) {
-        partialIndex.set(term, []);
+      let postings = partialIndex.get(term);
+      if (!postings) {
+        postings = [];
+        partialIndex.set(term, postings);
       }
-      partialIndex.get(term).push({ docId: doc.id, tf });
+      postings.push({ docId: doc.id, tf });
     }
   }
 
-  const sortedEntries = Array.from(partialIndex.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  const sortedEntries = Array.from(partialIndex.entries()).sort(compareEntries);
 
   return {
     shardId,
     docCount: documents.length,
     totalTokens: totalTokensInShard,
     uniqueTerms: sortedEntries.length,
-    elapsedMs: Date.now() - startTime,
+    elapsedMs: Math.round(performance.now() - startTime),
     sortedIndexEntries: sortedEntries,
-    docLengths: Array.from(docLengths.entries())
+    docLengths
   };
 }
 

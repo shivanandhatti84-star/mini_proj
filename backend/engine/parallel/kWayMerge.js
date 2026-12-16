@@ -30,6 +30,16 @@ class MergeHeap {
     return top;
   }
 
+  // Replace root element and restore heap order in a single sift-down pass
+  replaceTop(item) {
+    if (this.heap.length === 0) {
+      this.heap.push(item);
+      return;
+    }
+    this.heap[0] = item;
+    this._down(0);
+  }
+
   peek() {
     return this.heap[0] || null;
   }
@@ -39,37 +49,52 @@ class MergeHeap {
   }
 
   _up(i) {
+    const heap = this.heap;
+    const item = heap[i];
+    const term = item.term;
+
     while (i > 0) {
-      const p = Math.floor((i - 1) / 2);
-      if (this.heap[i].term.localeCompare(this.heap[p].term) < 0) {
-        [this.heap[i], this.heap[p]] = [this.heap[p], this.heap[i]];
+      const p = (i - 1) >> 1;
+      if (term < heap[p].term) {
+        heap[i] = heap[p];
         i = p;
       } else {
         break;
       }
     }
+    heap[i] = item;
   }
 
   _down(i) {
-    const len = this.heap.length;
-    while (true) {
-      const left = 2 * i + 1;
-      const right = 2 * i + 2;
-      let smallest = i;
+    const heap = this.heap;
+    const len = heap.length;
+    const item = heap[i];
+    const term = item.term;
 
-      if (left < len && this.heap[left].term.localeCompare(this.heap[smallest].term) < 0) {
-        smallest = left;
-      }
-      if (right < len && this.heap[right].term.localeCompare(this.heap[smallest].term) < 0) {
+    while (true) {
+      const left = (i << 1) + 1;
+      if (left >= len) break;
+
+      const right = left + 1;
+      let smallest = left;
+      if (right < len && heap[right].term < heap[left].term) {
         smallest = right;
       }
-      if (smallest !== i) {
-        [this.heap[i], this.heap[smallest]] = [this.heap[smallest], this.heap[i]];
+
+      if (heap[smallest].term < term) {
+        heap[i] = heap[smallest];
         i = smallest;
       } else {
         break;
       }
     }
+    heap[i] = item;
+  }
+}
+
+function appendPostings(target, source) {
+  for (let i = 0; i < source.length; i++) {
+    target.push(source[i]);
   }
 }
 
@@ -79,37 +104,53 @@ class MergeHeap {
  * @param {number} totalDocuments - Total documents indexed across all shards
  */
 function kWayMerge(workerSortedIndexes, totalDocuments) {
+  const shardCount = workerSortedIndexes.length;
   const heap = new MergeHeap();
-  const workerPointers = new Array(workerSortedIndexes.length).fill(0);
+  const workerPointers = new Int32Array(shardCount);
 
-  // Initialize heap with first term from each worker stream
-  workerSortedIndexes.forEach((stream, workerIdx) => {
-    if (stream.length > 0) {
+  // Initialize heap with the first term from each non-empty worker stream
+  for (let workerIdx = 0; workerIdx < shardCount; workerIdx++) {
+    const stream = workerSortedIndexes[workerIdx];
+    if (stream && stream.length > 0) {
       const [term, postings] = stream[0];
       heap.push({ term, postings, workerIdx });
       workerPointers[workerIdx] = 1;
     }
-  });
+  }
 
   const finalIndex = new Map();  // term -> consolidated postings
   const idfMap = new Map();      // term -> idf
 
   while (heap.size() > 0) {
-    // Current smallest term
     const currentTerm = heap.peek().term;
-    const consolidatedPostings = [];
+    let consolidatedPostings = null;
+    let copied = false;
 
-    // Collect postings for currentTerm from all workers that have this term
+    // Collect postings for currentTerm across all shards that contain it
     while (heap.size() > 0 && heap.peek().term === currentTerm) {
-      const item = heap.pop();
-      consolidatedPostings.push(...item.postings);
+      const top = heap.peek();
+      const postings = top.postings;
+      const wIdx = top.workerIdx;
 
-      // Advance this worker's stream
-      const wIdx = item.workerIdx;
-      if (workerPointers[wIdx] < workerSortedIndexes[wIdx].length) {
-        const [nextTerm, nextPostings] = workerSortedIndexes[wIdx][workerPointers[wIdx]];
-        heap.push({ term: nextTerm, postings: nextPostings, workerIdx: wIdx });
-        workerPointers[wIdx]++;
+      if (consolidatedPostings === null) {
+        consolidatedPostings = postings;
+      } else {
+        if (!copied) {
+          // Only allocate a new array when multiple shards share the same term
+          consolidatedPostings = consolidatedPostings.slice();
+          copied = true;
+        }
+        appendPostings(consolidatedPostings, postings);
+      }
+
+      const stream = workerSortedIndexes[wIdx];
+      const nextPtr = workerPointers[wIdx];
+      if (nextPtr < stream.length) {
+        const [nextTerm, nextPostings] = stream[nextPtr];
+        workerPointers[wIdx] = nextPtr + 1;
+        heap.replaceTop({ term: nextTerm, postings: nextPostings, workerIdx: wIdx });
+      } else {
+        heap.pop();
       }
     }
 
@@ -117,8 +158,7 @@ function kWayMerge(workerSortedIndexes, totalDocuments) {
 
     // Compute global IDF for this term
     const docFrequency = consolidatedPostings.length;
-    const idf = calculateIDF(totalDocuments, docFrequency);
-    idfMap.set(currentTerm, idf);
+    idfMap.set(currentTerm, calculateIDF(totalDocuments, docFrequency));
   }
 
   return {

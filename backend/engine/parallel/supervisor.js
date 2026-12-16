@@ -11,6 +11,7 @@ const indexRepository = require('../../repositories/indexRepository');
 const { kWayMerge } = require('./kWayMerge');
 const { globalIndex } = require('../invertedIndex');
 
+const WORKER_SCRIPT = path.join(__dirname, 'worker.js');
 const workerPool = new Map(); // shardId -> Worker
 let nextTaskId = 1;
 let latestActiveVersion = null;
@@ -42,8 +43,7 @@ function getOrCreateWorker(shardId) {
   const existing = workerPool.get(shardId);
   if (existing) return existing;
 
-  const workerScript = path.join(__dirname, 'worker.js');
-  const worker = new Worker(workerScript);
+  const worker = new Worker(WORKER_SCRIPT);
   worker.unref(); // Do not block clean process exit
   worker.on('exit', () => workerPool.delete(shardId));
   worker.on('error', () => workerPool.delete(shardId));
@@ -91,9 +91,7 @@ function dispatchToWorker(shardId, documents) {
     worker.on('message', onMessage);
     worker.on('error', onError);
 
-    // Strip internal _meta before transferring via structured clone
-    const cleanDocs = documents.map(d => (d._meta ? (({ _meta, ...rest }) => rest)(d) : d));
-    worker.postMessage({ taskId, shardId, documents: cleanDocs });
+    worker.postMessage({ taskId, shardId, documents });
   });
 }
 
@@ -102,28 +100,44 @@ function dispatchToWorker(shardId, documents) {
  */
 async function runParallelIndexing(numShards = 4, options = {}) {
   const overallStart = Date.now();
-  console.log('================================================================');
-  console.log(`⚡ PARALLEL OS INDEXING ENGINE: ${numShards}-SHARD SUPERVISOR`);
-  console.log('================================================================\n');
+  console.log(`Parallel Indexing Engine: starting ${numShards}-shard rebuild`);
 
   // Step 1: Use warm in-memory candidates if available, otherwise fetch from PostgreSQL
   const fetchStart = Date.now();
-  let candidates;
-  if (!options.forceDbFetch && globalIndex.isBuilt && globalIndex.candidatesById.size > 0) {
-    candidates = globalIndex.getCandidatesArray().map(({ _meta, ...rest }) => rest);
+  const useWarmCache = !options.forceDbFetch && globalIndex.isBuilt && globalIndex.candidatesById.size > 0;
+  let candidates = null;
+  let totalDocuments = 0;
+
+  // Step 2: Partition minimal indexing payloads into shards to avoid cloning unused fields across threads
+  const partitions = Array.from({ length: numShards }, () => []);
+  if (useWarmCache) {
+    for (const cand of globalIndex.candidatesById.values()) {
+      const shardIdx = hashPartition(cand.id, numShards);
+      partitions[shardIdx].push({
+        id: cand.id,
+        headline: cand.headline,
+        skills: cand.skills,
+        resume_text: cand.resume_text
+      });
+      totalDocuments++;
+    }
   } else {
     candidates = await candidateRepository.findAllForIndexing();
+    totalDocuments = candidates.length;
+    for (let i = 0; i < candidates.length; i++) {
+      const cand = candidates[i];
+      const shardIdx = hashPartition(cand.id, numShards);
+      partitions[shardIdx].push({
+        id: cand.id,
+        headline: cand.headline,
+        skills: cand.skills,
+        resume_text: cand.resume_text
+      });
+    }
   }
   const dbFetchMs = Date.now() - fetchStart;
 
-  console.log(`📦 Loaded ${candidates.length} candidates (${dbFetchMs}ms).`);
-
-  // Step 2: Partition documents into shards
-  const partitions = Array.from({ length: numShards }, () => []);
-  for (const cand of candidates) {
-    const shardIdx = hashPartition(cand.id, numShards);
-    partitions[shardIdx].push(cand);
-  }
+  console.log(`Loaded ${totalDocuments} candidates (${dbFetchMs}ms).`);
 
   // Step 3: Dispatch concurrently to persistent parallel worker threads
   const workerStart = Date.now();
@@ -132,35 +146,42 @@ async function runParallelIndexing(numShards = 4, options = {}) {
   const workersWallMs = Date.now() - workerStart;
 
   let totalTokensAcrossShards = 0;
-  const sortedIndexStreams = [];
+  const sortedIndexStreams = new Array(workerResults.length);
 
-  workerResults.forEach((w) => {
-    console.log(`   ✅ Shard [${w.shardId}] finished in ${w.elapsedMs}ms: ${w.docCount} docs, ${w.uniqueTerms} unique terms`);
+  for (let i = 0; i < workerResults.length; i++) {
+    const w = workerResults[i];
+    console.log(`  Shard [${w.shardId}] finished in ${w.elapsedMs}ms: ${w.docCount} docs, ${w.uniqueTerms} unique terms`);
     totalTokensAcrossShards += w.totalTokens;
-    sortedIndexStreams.push(w.sortedIndexEntries);
-  });
+    sortedIndexStreams[i] = w.sortedIndexEntries;
+  }
 
   // Step 4: K-Way Heap Merge of Partial Indexes
   const mergeStart = Date.now();
-  const { finalIndex, idfMap, totalTerms } = kWayMerge(sortedIndexStreams, candidates.length);
+  const { finalIndex, idfMap, totalTerms } = kWayMerge(sortedIndexStreams, totalDocuments);
   const mergeElapsed = Date.now() - mergeStart;
 
-  const avgDocLength = candidates.length > 0 ? totalTokensAcrossShards / candidates.length : 0;
-  console.log(`   🎉 K-Way Merge complete in ${mergeElapsed}ms (${totalTerms} terms, avgdl=${avgDocLength.toFixed(2)})`);
+  const avgDocLength = totalDocuments > 0 ? totalTokensAcrossShards / totalDocuments : 0;
+  console.log(`K-Way Merge complete in ${mergeElapsed}ms (${totalTerms} terms, avgdl=${avgDocLength.toFixed(2)})`);
 
-  // Step 5: Atomic Zero-Downtime Memory Swap in live Search Engine
-  globalIndex.index = new Map();
+  // Step 5: Atomic Zero-Downtime Memory Swap in live Search Engine without intermediate .map() arrays
+  const nextIndex = new Map();
   for (const [term, postings] of finalIndex.entries()) {
-    globalIndex.index.set(term, new Set(postings.map(p => p.docId)));
+    const docIdSet = new Set();
+    for (let i = 0; i < postings.length; i++) {
+      docIdSet.add(postings[i].docId);
+    }
+    nextIndex.set(term, docIdSet);
   }
+  globalIndex.index = nextIndex;
   globalIndex.idfMap = idfMap;
-  globalIndex.totalDocs = candidates.length;
+  globalIndex.totalDocs = totalDocuments;
   globalIndex.avgDocLength = avgDocLength;
-  globalIndex.setCandidates(candidates);
+  if (!useWarmCache && candidates) {
+    globalIndex.setCandidates(candidates);
+  }
   globalIndex.isBuilt = true;
 
   // Step 6: Optimistic immediate version + write-behind atomic CTE publish to PostgreSQL
-  // (avoids blocking HTTP response on ~3-5s remote Neon AWS us-east-2 TLS round-trip)
   const dbPublishStart = Date.now();
   const baseVer = latestActiveVersion?.version_number ?? (await indexRepository.getMaxVersionNumber());
   const nextVer = baseVer + 1;
@@ -170,7 +191,7 @@ async function runParallelIndexing(numShards = 4, options = {}) {
     version_number: nextVer,
     status: 'active',
     shard_count: numShards,
-    total_documents: candidates.length,
+    total_documents: totalDocuments,
     total_terms: totalTerms,
     avg_doc_length: avgDocLength.toFixed(2),
     manifest_path: `manifest_v${nextVer}.json`,
@@ -188,7 +209,7 @@ async function runParallelIndexing(numShards = 4, options = {}) {
       }
       const saved = await indexRepository.publishActiveVersionAtomic({
         shardCount: numShards,
-        totalDocuments: candidates.length,
+        totalDocuments,
         totalTerms,
         avgDocLength: avgDocLength.toFixed(2),
         notes: optimisticVersion.notes
@@ -210,13 +231,13 @@ async function runParallelIndexing(numShards = 4, options = {}) {
   const dbPublishMs = Date.now() - dbPublishStart;
 
   const totalTime = Date.now() - overallStart;
-  console.log(`\n⚡ Indexing Engine completed in ${totalTime}ms (Workers: ${workersWallMs}ms, Merge: ${mergeElapsed}ms, Publish Dispatch: ${dbPublishMs}ms)!`);
+  console.log(`Indexing Engine completed in ${totalTime}ms (Workers: ${workersWallMs}ms, Merge: ${mergeElapsed}ms, Publish Dispatch: ${dbPublishMs}ms)`);
 
   return {
     success: true,
     version: latestActiveVersion,
     shards: workerResults.map(w => ({ shardId: w.shardId, docs: w.docCount, terms: w.uniqueTerms, elapsedMs: w.elapsedMs })),
-    totalDocuments: candidates.length,
+    totalDocuments,
     totalTerms,
     avgDocLength: +avgDocLength.toFixed(2),
     dbFetchMs,
