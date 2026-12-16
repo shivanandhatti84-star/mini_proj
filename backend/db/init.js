@@ -4,17 +4,17 @@ const { pool, query } = require('../config/db');
 
 const initDatabase = async () => {
   try {
-    console.log('🔄 Initializing database tables...');
+    console.log('Initializing database tables...');
     const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf-8');
     
     // Execute schema statements
     await pool.query(schemaSql);
-    console.log('✅ Tables created or verified successfully!');
+    console.log('Tables created or verified.');
 
     // Seed basic skill aliases if table is empty
     const { rows: aliasRows } = await query('SELECT COUNT(*) FROM skill_aliases');
     if (parseInt(aliasRows[0].count, 10) === 0) {
-      console.log('🌱 Seeding initial skill aliases...');
+      console.log('Seeding initial skill aliases...');
       const seedAliases = [
         ['js', 'JavaScript'],
         ['javascript', 'JavaScript'],
@@ -42,13 +42,13 @@ const initDatabase = async () => {
           [alias.toLowerCase(), canonical]
         );
       }
-      console.log(`✅ Seeded ${seedAliases.length} skill aliases.`);
+      console.log(`Seeded ${seedAliases.length} skill aliases.`);
     }
 
     // Seed canonical skills master list if empty
     const { rows: skillRows } = await query('SELECT COUNT(*) FROM skills');
     if (parseInt(skillRows[0].count, 10) === 0) {
-      console.log('🌱 Seeding canonical skills master list...');
+      console.log('Seeding canonical skills master list...');
       const seedSkills = [
         // Frontend
         { name: 'JavaScript',   category: 'Frontend' },
@@ -97,13 +97,13 @@ const initDatabase = async () => {
           [skill.name, skill.category]
         );
       }
-      console.log(`✅ Seeded ${seedSkills.length} canonical skills.`);
+      console.log(`Seeded ${seedSkills.length} canonical skills.`);
     }
 
     // Seed sample candidates if empty
     const { rows: candRows } = await query('SELECT COUNT(*) FROM candidates');
     if (parseInt(candRows[0].count, 10) === 0) {
-      console.log('🌱 Seeding sample candidates...');
+      console.log('Seeding sample candidates...');
       const sampleCandidates = [
         {
           name: 'Alice Johnson',
@@ -151,14 +151,14 @@ const initDatabase = async () => {
           [cand.name, cand.email, cand.location, cand.years_of_experience, cand.headline, cand.skills, cand.resume_text]
         );
       }
-      console.log(`✅ Seeded ${sampleCandidates.length} sample candidates.`);
+      console.log(`Seeded ${sampleCandidates.length} sample candidates.`);
     }
 
     // Seed default users for all 3 roles (Candidate, Recruiter, System Administrator)
     const bcrypt = require('bcryptjs');
     const { rows: userRows } = await query('SELECT COUNT(*) FROM users');
     if (parseInt(userRows[0].count, 10) === 0) {
-      console.log('🌱 Seeding initial user accounts for all 3 roles...');
+      console.log('Seeding initial user accounts for all 3 roles...');
       const defaultPasswordHash = bcrypt.hashSync('Password123!', 10);
       const seedUsers = [
         {
@@ -192,13 +192,13 @@ const initDatabase = async () => {
           [u.name, u.email, u.password_hash, u.role, u.company]
         );
       }
-      console.log('✅ Seeded 3 default users (candidate, recruiter, system_administrator).');
+      console.log('Seeded 3 default users (candidate, recruiter, system_administrator).');
     }
 
     // Seed sample LinkedIn job postings (from Kaggle arshkon/linkedin-job-postings format)
     const { rows: jobRows } = await query('SELECT COUNT(*) FROM jobs');
     if (parseInt(jobRows[0].count, 10) === 0) {
-      console.log('🌱 Seeding initial LinkedIn job postings...');
+      console.log('Seeding initial LinkedIn job postings...');
       const linkedInJobs = [
         {
           job_id: '3757940104',
@@ -293,12 +293,12 @@ const initDatabase = async () => {
           ]
         );
       }
-      console.log(`✅ Seeded ${linkedInJobs.length} LinkedIn job postings.`);
+      console.log(`Seeded ${linkedInJobs.length} LinkedIn job postings.`);
     }
 
 
   } catch (error) {
-    console.error('❌ Database initialization error:', error.message);
+    console.error('Database initialization error:', error.message);
     throw error;
   }
 };
@@ -310,7 +310,7 @@ if (require.main === module) {
   require('dotenv').config();
   initDatabase()
     .then(() => {
-      console.log('🎉 Database initialization complete!');
+      console.log('Database initialization complete.');
       process.exit(0);
     })
     .catch((err) => {

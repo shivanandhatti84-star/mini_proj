@@ -29,15 +29,15 @@ const connectDB = async () => {
   try {
     const client = await pool.connect();
     const res = await client.query('SELECT NOW() as current_time, current_database() as db_name');
-    console.log(`✅ PostgreSQL Connected successfully!`);
-    console.log(`📦 Database: "${res.rows[0].db_name}" | Server Time: ${res.rows[0].current_time}`);
+    console.log('PostgreSQL connected.');
+    console.log(`Database: "${res.rows[0].db_name}" | Server Time: ${res.rows[0].current_time}`);
     client.release();
   } catch (error) {
-    console.error(`❌ PostgreSQL Connection Error: ${error.message}`);
-    console.error('💡 Common fixes:');
-    console.error('   1. Check your DATABASE_URL in backend/.env');
-    console.error('   2. If using Cloud PostgreSQL (Neon/Supabase/Aiven/Render), ensure sslmode=require is present.');
-    console.error('   3. If using local PostgreSQL, ensure the Postgres service is running on port 5432.');
+    console.error(`PostgreSQL connection error: ${error.message}`);
+    console.error('Troubleshooting tips:');
+    console.error('  - Check DATABASE_URL in backend/.env');
+    console.error('  - For hosted PostgreSQL (Neon/Supabase/Aiven/Render), verify sslmode=require is set.');
+    console.error('  - For local PostgreSQL, verify the service is running on port 5432.');
     process.exit(1);
   }
 };

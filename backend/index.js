@@ -65,13 +65,13 @@ app.use('/api/index', indexRoutes);
 // Start Server, Connect Database & Initialize Schema
 const startServer = async () => {
   try {
-    // 1. Verify PostgreSQL connection
+    // Verify PostgreSQL connection
     await connectDB();
 
-    // 2. Ensure schema & tables exist
+    // Ensure schema and tables exist
     await initDatabase();
 
-    // 3. Pre-warm in-memory search index, jobs cache, index version & 4 parallel OS worker threads
+    // Pre-warm in-memory search index, jobs cache, index version, and worker threads
     const warmStart = Date.now();
     await Promise.all([
       warmSearchEngine(true),
@@ -79,13 +79,13 @@ const startServer = async () => {
       warmIndexVersion()
     ]);
     warmWorkerPool(4);
-    console.log(`⚡ Search Engine, Jobs Cache & 4 Worker Threads pre-warmed in ${Date.now() - warmStart}ms!`);
+    console.log(`Search engine, jobs cache, and 4 worker threads pre-warmed in ${Date.now() - warmStart}ms`);
 
-    // 4. Start Express server
+    // Start Express server
     app.listen(PORT, () => {
-      console.log(`🚀 Server running on http://localhost:${PORT}`);
-      console.log(`🔍 Try Search API: http://localhost:${PORT}/api/search?q=react`);
-      console.log(`👥 Try Candidates API: http://localhost:${PORT}/api/candidates`);
+      console.log(`Server running on http://localhost:${PORT}`);
+      console.log(`Search API: http://localhost:${PORT}/api/search?q=react`);
+      console.log(`Candidates API: http://localhost:${PORT}/api/candidates`);
     });
   } catch (error) {
     console.error('Failed to start server:', error.message);
