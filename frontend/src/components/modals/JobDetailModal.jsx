@@ -16,7 +16,7 @@ export default function JobDetailModal({
           <div>
             <h3 className="modal-title">{job.title}</h3>
             <span className="modal-subtitle">
-              {job.company} • 📍 {job.location}
+              {job.company} • {job.location}
             </span>
           </div>
           <button className="modal-close-btn" onClick={onClose}>✕</button>
@@ -74,7 +74,7 @@ export default function JobDetailModal({
                   onClose();
                 }}
               >
-                ⚡ Easy Apply Now
+                Easy Apply Now
               </button>
             )
           )}

@@ -27,13 +27,13 @@ export default function CandidateCard({ candidate, companyName, onInspect }) {
 
           <div className="candidate-meta-row">
             <div className="candidate-meta-item">
-              <span>💼 {candidate.years_of_experience} Yrs Experience</span>
+              <span>{candidate.years_of_experience} Yrs Experience</span>
             </div>
             <div className="candidate-meta-item">
-              <span>📍 {candidate.location}</span>
+              <span>{candidate.location}</span>
             </div>
             <div className="candidate-meta-item">
-              <span>✉️ {candidate.email}</span>
+              <span>{candidate.email}</span>
             </div>
           </div>
 

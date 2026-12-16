@@ -29,7 +29,6 @@ export default function AuthPortal({
             className={`role-tab-btn ${selectedAuthRole === 'candidate' ? 'active' : ''}`}
             onClick={() => { setSelectedAuthRole('candidate'); setAuthError(''); }}
           >
-            <span style={{ fontSize: '18px' }}>🎓</span>
             <span className="role-tab-title">Candidate</span>
             <span className="role-tab-sub">Seeking Engineering Jobs</span>
           </button>
@@ -39,7 +38,6 @@ export default function AuthPortal({
             className={`role-tab-btn ${selectedAuthRole === 'recruiter' ? 'active' : ''}`}
             onClick={() => { setSelectedAuthRole('recruiter'); setAuthError(''); }}
           >
-            <span style={{ fontSize: '18px' }}>💼</span>
             <span className="role-tab-title">Recruiter</span>
             <span className="role-tab-sub">Hiring Tech Talent</span>
           </button>
@@ -140,7 +138,7 @@ export default function AuthPortal({
                 style={{ fontSize: '12px', padding: '5px 12px' }}
                 onClick={() => onQuickDemoLogin('candidate@example.com', 'Password123!')}
               >
-                🎓 Login as Candidate (Alice)
+                Login as Candidate (Alice)
               </button>
               <button
                 type="button"
@@ -148,7 +146,7 @@ export default function AuthPortal({
                 style={{ fontSize: '12px', padding: '5px 12px' }}
                 onClick={() => onQuickDemoLogin('recruiter@example.com', 'Password123!')}
               >
-                💼 Login as Recruiter (Marcus)
+                Login as Recruiter (Marcus)
               </button>
             </div>
           </div>

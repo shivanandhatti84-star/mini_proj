@@ -26,7 +26,7 @@ export default function CandidateDashboard({
       <section className="dashboard-banner">
         <div className="dashboard-banner-inner">
           <div className="dashboard-greeting">
-            <h2>Welcome, {currentUser.name} 🎓</h2>
+            <h2>Welcome, {currentUser.name}</h2>
             <p>Explore {jobs.length} verified engineering openings and track your application statuses in real time.</p>
           </div>
 
@@ -35,13 +35,13 @@ export default function CandidateDashboard({
               className={`view-tab-btn ${candidateViewTab === 'jobs' ? 'active' : ''}`}
               onClick={() => setCandidateViewTab('jobs')}
             >
-              💼 Explore Openings ({jobs.length})
+              Explore Openings ({jobs.length})
             </button>
             <button
               className={`view-tab-btn ${candidateViewTab === 'my-applications' ? 'active' : ''}`}
               onClick={() => setCandidateViewTab('my-applications')}
             >
-              📋 My Applications ({myApplications.length})
+              My Applications ({myApplications.length})
             </button>
           </div>
         </div>
@@ -174,7 +174,7 @@ export default function CandidateDashboard({
         <div className="main-content" style={{ flexDirection: 'column' }}>
           <div className="card" style={{ width: '100%', padding: '20px' }}>
             <h3 style={{ marginBottom: '12px', color: '#0f172a' }}>
-              📋 My Submitted Job Applications
+              My Submitted Job Applications
             </h3>
             <p style={{ fontSize: '13px', color: '#64748b', marginBottom: '18px' }}>
               Track your application status across top companies.
@@ -209,7 +209,7 @@ export default function CandidateDashboard({
                     <tr key={app.id}>
                       <td><strong>{app.job_title}</strong></td>
                       <td style={{ color: '#0a66c2', fontWeight: '600' }}>{app.job_company}</td>
-                      <td>📍 {app.job_location}</td>
+                      <td>{app.job_location}</td>
                       <td>{app.work_type}</td>
                       <td>{app.salary_info || 'Competitive'}</td>
                       <td>
@@ -219,7 +219,7 @@ export default function CandidateDashboard({
                             style={{ fontSize: '11px', padding: '3px 8px' }}
                             onClick={() => openResumePdf(app.id, token)}
                           >
-                            📄 View PDF
+                            View PDF
                           </button>
                         ) : (
                           <span style={{ fontSize: '11px', color: '#94a3b8' }}>—</span>

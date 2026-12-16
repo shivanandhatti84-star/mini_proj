@@ -20,15 +20,15 @@ export default function CandidateDossierModal({ candidate, onClose }) {
           <div className="detail-grid">
             <div className="detail-grid-item">
               <span className="detail-grid-label">Location</span>
-              <span className="detail-grid-val">📍 {candidate.location}</span>
+              <span className="detail-grid-val">{candidate.location}</span>
             </div>
             <div className="detail-grid-item">
               <span className="detail-grid-label">Experience</span>
-              <span className="detail-grid-val">💼 {candidate.years_of_experience} Years</span>
+              <span className="detail-grid-val">{candidate.years_of_experience} Years</span>
             </div>
             <div className="detail-grid-item">
               <span className="detail-grid-label">Contact Email</span>
-              <span className="detail-grid-val">✉️ {candidate.email}</span>
+              <span className="detail-grid-val">{candidate.email}</span>
             </div>
             {candidate.match_score && (
               <div className="detail-grid-item">

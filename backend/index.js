@@ -4,7 +4,10 @@ require('dotenv').config();
 
 const { connectDB, query } = require('./config/db');
 const initDatabase = require('./db/init');
-const { warmSearchEngine } = require('./controllers/searchController');
+const { warmSearchEngine } = require('./services/searchService');
+const { warmJobsCache } = require('./services/jobService');
+const { warmIndexVersion } = require('./services/indexService');
+const { warmWorkerPool } = require('./engine/parallel/supervisor');
 
 const candidateRoutes = require('./routes/candidateRoutes');
 const jobRoutes = require('./routes/jobRoutes');
@@ -68,10 +71,15 @@ const startServer = async () => {
     // 2. Ensure schema & tables exist
     await initDatabase();
 
-    // 3. Pre-warm in-memory inverted index & skill aliases for sub-millisecond search
+    // 3. Pre-warm in-memory search index, jobs cache, index version & 4 parallel OS worker threads
     const warmStart = Date.now();
-    await warmSearchEngine(true);
-    console.log(`⚡ Search Engine pre-warmed in ${Date.now() - warmStart}ms!`);
+    await Promise.all([
+      warmSearchEngine(true),
+      warmJobsCache(true),
+      warmIndexVersion()
+    ]);
+    warmWorkerPool(4);
+    console.log(`⚡ Search Engine, Jobs Cache & 4 Worker Threads pre-warmed in ${Date.now() - warmStart}ms!`);
 
     // 4. Start Express server
     app.listen(PORT, () => {

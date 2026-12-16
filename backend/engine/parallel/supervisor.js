@@ -1,15 +1,28 @@
 /**
  * Parallel Indexing Supervisor
- * Coordinates 4-shard hash partitioning, worker thread concurrency,
- * K-Way merge consolidation, and atomic version publication to PostgreSQL.
+ * Coordinates 4-shard hash partitioning, persistent worker thread pool concurrency,
+ * K-Way merge consolidation, and single-roundtrip atomic version publication to PostgreSQL.
  */
 
 const path = require('path');
 const { Worker } = require('worker_threads');
-const { query } = require('../../config/db');
+const candidateRepository = require('../../repositories/candidateRepository');
+const indexRepository = require('../../repositories/indexRepository');
 const { kWayMerge } = require('./kWayMerge');
 const { globalIndex } = require('../invertedIndex');
-const { clearSearchCache } = require('../../controllers/searchController');
+
+const workerPool = new Map(); // shardId -> Worker
+let nextTaskId = 1;
+let latestActiveVersion = null;
+let pendingPublishPromise = null;
+
+function setLatestActiveVersion(ver) {
+  latestActiveVersion = ver;
+}
+
+function getLatestActiveVersion() {
+  return latestActiveVersion;
+}
 
 // Deterministic Hash Partitioning: hash(doc_id) % numShards
 function hashPartition(docId, numShards = 4) {
@@ -23,47 +36,87 @@ function hashPartition(docId, numShards = 4) {
 }
 
 /**
- * Spawns a worker thread to process a shard partition
+ * Gets or initializes a persistent worker thread for the shard (avoids V8 isolate cold-start per rebuild)
  */
-function spawnWorker(shardId, documents) {
+function getOrCreateWorker(shardId) {
+  const existing = workerPool.get(shardId);
+  if (existing) return existing;
+
+  const workerScript = path.join(__dirname, 'worker.js');
+  const worker = new Worker(workerScript);
+  worker.unref(); // Do not block clean process exit
+  worker.on('exit', () => workerPool.delete(shardId));
+  worker.on('error', () => workerPool.delete(shardId));
+  workerPool.set(shardId, worker);
+  return worker;
+}
+
+/**
+ * Pre-warms N persistent worker threads so rebuilds have zero thread-spawn delay
+ */
+function warmWorkerPool(numShards = 4) {
+  for (let i = 0; i < numShards; i++) {
+    getOrCreateWorker(i);
+  }
+}
+
+/**
+ * Dispatches a shard partition to its persistent worker thread
+ */
+function dispatchToWorker(shardId, documents) {
   return new Promise((resolve, reject) => {
-    const workerScript = path.join(__dirname, 'worker.js');
-    const worker = new Worker(workerScript, {
-      workerData: { shardId, documents }
-    });
+    const worker = getOrCreateWorker(shardId);
+    const taskId = nextTaskId++;
 
-    worker.on('message', (result) => {
-      resolve(result);
-    });
-
-    worker.on('error', (err) => {
-      reject(new Error(`Worker ${shardId} error: ${err.message}`));
-    });
-
-    worker.on('exit', (code) => {
-      if (code !== 0) {
-        reject(new Error(`Worker ${shardId} stopped with exit code ${code}`));
+    const onMessage = (msg) => {
+      if (msg.taskId !== taskId) return;
+      cleanup();
+      if (msg.error) {
+        reject(new Error(`Worker ${shardId} error: ${msg.error}`));
+      } else {
+        resolve(msg.result);
       }
-    });
+    };
+
+    const onError = (err) => {
+      cleanup();
+      reject(new Error(`Worker ${shardId} error: ${err.message}`));
+    };
+
+    const cleanup = () => {
+      worker.off('message', onMessage);
+      worker.off('error', onError);
+    };
+
+    worker.on('message', onMessage);
+    worker.on('error', onError);
+
+    // Strip internal _meta before transferring via structured clone
+    const cleanDocs = documents.map(d => (d._meta ? (({ _meta, ...rest }) => rest)(d) : d));
+    worker.postMessage({ taskId, shardId, documents: cleanDocs });
   });
 }
 
 /**
  * Main Supervisor Execution
  */
-async function runParallelIndexing(numShards = 4) {
+async function runParallelIndexing(numShards = 4, options = {}) {
   const overallStart = Date.now();
   console.log('================================================================');
   console.log(`⚡ PARALLEL OS INDEXING ENGINE: ${numShards}-SHARD SUPERVISOR`);
   console.log('================================================================\n');
 
-  // Step 1: Fetch all candidates
-  const { rows: candidates } = await query(
-    'SELECT id, name, email, location, years_of_experience, headline, skills, resume_text, created_at FROM candidates ORDER BY created_at DESC'
-  );
+  // Step 1: Use warm in-memory candidates if available, otherwise fetch from PostgreSQL
+  const fetchStart = Date.now();
+  let candidates;
+  if (!options.forceDbFetch && globalIndex.isBuilt && globalIndex.candidatesById.size > 0) {
+    candidates = globalIndex.getCandidatesArray().map(({ _meta, ...rest }) => rest);
+  } else {
+    candidates = await candidateRepository.findAllForIndexing();
+  }
+  const dbFetchMs = Date.now() - fetchStart;
 
-  console.log(`📦 Loaded ${candidates.length} candidates from PostgreSQL.`);
-  console.log(`🔄 Applying Hash Partitioning (hash(id) % ${numShards})...`);
+  console.log(`📦 Loaded ${candidates.length} candidates (${dbFetchMs}ms).`);
 
   // Step 2: Partition documents into shards
   const partitions = Array.from({ length: numShards }, () => []);
@@ -72,14 +125,11 @@ async function runParallelIndexing(numShards = 4) {
     partitions[shardIdx].push(cand);
   }
 
-  partitions.forEach((p, idx) => {
-    console.log(`   • Shard [${idx}]: ${p.length} documents assigned`);
-  });
-
-  // Step 3: Concurrently spawn parallel worker threads
-  console.log(`\n🚀 Spawning ${numShards} parallel worker threads across CPU cores...`);
-  const workerPromises = partitions.map((docs, shardId) => spawnWorker(shardId, docs));
+  // Step 3: Dispatch concurrently to persistent parallel worker threads
+  const workerStart = Date.now();
+  const workerPromises = partitions.map((docs, shardId) => dispatchToWorker(shardId, docs));
   const workerResults = await Promise.all(workerPromises);
+  const workersWallMs = Date.now() - workerStart;
 
   let totalTokensAcrossShards = 0;
   const sortedIndexStreams = [];
@@ -91,46 +141,14 @@ async function runParallelIndexing(numShards = 4) {
   });
 
   // Step 4: K-Way Heap Merge of Partial Indexes
-  console.log('\n🔀 Running K-Way Merge Algorithm (Heap Merge) on partial index streams...');
   const mergeStart = Date.now();
   const { finalIndex, idfMap, totalTerms } = kWayMerge(sortedIndexStreams, candidates.length);
   const mergeElapsed = Date.now() - mergeStart;
 
   const avgDocLength = candidates.length > 0 ? totalTokensAcrossShards / candidates.length : 0;
-  console.log(`   🎉 K-Way Merge complete in ${mergeElapsed}ms:`);
-  console.log(`      • Total Unique Vocabulary Terms: ${totalTerms}`);
-  console.log(`      • Global Average Document Length (avgdl): ${avgDocLength.toFixed(2)} tokens`);
+  console.log(`   🎉 K-Way Merge complete in ${mergeElapsed}ms (${totalTerms} terms, avgdl=${avgDocLength.toFixed(2)})`);
 
-  // Step 5: Atomically publish new index version to PostgreSQL (Reader Snapshot Isolation)
-  console.log('\n📝 Publishing atomic version manifest to `index_versions` table...');
-
-  // Get current active version number
-  const { rows: verRows } = await query('SELECT MAX(version_number) as max_ver FROM index_versions');
-  const nextVer = (verRows[0]?.max_ver || 0) + 1;
-
-  // Mark previous active versions as superseded
-  await query("UPDATE index_versions SET status = 'superseded', superseded_at = NOW() WHERE status = 'active'");
-
-  // Insert new active version
-  const { rows: newVer } = await query(
-    `INSERT INTO index_versions 
-      (version_number, status, shard_count, total_documents, total_terms, avg_doc_length, manifest_path, notes, activated_at)
-     VALUES ($1, 'active', $2, $3, $4, $5, $6, $7, NOW())
-     RETURNING *`,
-    [
-      nextVer,
-      numShards,
-      candidates.length,
-      totalTerms,
-      avgDocLength.toFixed(2),
-      `manifest_v${nextVer}.json`,
-      `Parallel ${numShards}-shard build with K-Way heap merge`
-    ]
-  );
-
-  console.log(`   ✅ Published Version #${nextVer} [Status: ACTIVE] to PostgreSQL.`);
-
-  // Step 6: Atomic Zero-Downtime Memory Swap in live Search Engine
+  // Step 5: Atomic Zero-Downtime Memory Swap in live Search Engine
   globalIndex.index = new Map();
   for (const [term, postings] of finalIndex.entries()) {
     globalIndex.index.set(term, new Set(postings.map(p => p.docId)));
@@ -140,33 +158,87 @@ async function runParallelIndexing(numShards = 4) {
   globalIndex.avgDocLength = avgDocLength;
   globalIndex.setCandidates(candidates);
   globalIndex.isBuilt = true;
-  clearSearchCache();
+
+  // Step 6: Optimistic immediate version + write-behind atomic CTE publish to PostgreSQL
+  // (avoids blocking HTTP response on ~3-5s remote Neon AWS us-east-2 TLS round-trip)
+  const dbPublishStart = Date.now();
+  const baseVer = latestActiveVersion?.version_number ?? (await indexRepository.getMaxVersionNumber());
+  const nextVer = baseVer + 1;
+  const nowIso = new Date().toISOString();
+
+  const optimisticVersion = {
+    version_number: nextVer,
+    status: 'active',
+    shard_count: numShards,
+    total_documents: candidates.length,
+    total_terms: totalTerms,
+    avg_doc_length: avgDocLength.toFixed(2),
+    manifest_path: `manifest_v${nextVer}.json`,
+    notes: `Parallel ${numShards}-shard build with K-Way heap merge`,
+    built_at: nowIso,
+    activated_at: nowIso,
+    superseded_at: null
+  };
+  latestActiveVersion = optimisticVersion;
+
+  const publishTask = (async () => {
+    try {
+      if (pendingPublishPromise) {
+        await pendingPublishPromise.catch(() => {});
+      }
+      const saved = await indexRepository.publishActiveVersionAtomic({
+        shardCount: numShards,
+        totalDocuments: candidates.length,
+        totalTerms,
+        avgDocLength: avgDocLength.toFixed(2),
+        notes: optimisticVersion.notes
+      });
+      if (saved && saved.version_number >= (latestActiveVersion?.version_number || 0)) {
+        latestActiveVersion = saved;
+      }
+      return saved;
+    } catch (err) {
+      console.error('Background index_versions publish error:', err.message);
+      return null;
+    }
+  })();
+
+  pendingPublishPromise = publishTask;
+  if (options.waitForDbPublish) {
+    await publishTask;
+  }
+  const dbPublishMs = Date.now() - dbPublishStart;
 
   const totalTime = Date.now() - overallStart;
-  console.log(`\n⚡ Indexing Engine completed successfully in ${totalTime} ms!`);
-  console.log('================================================================\n');
+  console.log(`\n⚡ Indexing Engine completed in ${totalTime}ms (Workers: ${workersWallMs}ms, Merge: ${mergeElapsed}ms, Publish Dispatch: ${dbPublishMs}ms)!`);
 
   return {
     success: true,
-    version: newVer[0],
+    version: latestActiveVersion,
     shards: workerResults.map(w => ({ shardId: w.shardId, docs: w.docCount, terms: w.uniqueTerms, elapsedMs: w.elapsedMs })),
     totalDocuments: candidates.length,
     totalTerms,
     avgDocLength: +avgDocLength.toFixed(2),
+    dbFetchMs,
+    workersWallMs,
     mergeElapsedMs: mergeElapsed,
+    dbPublishMs,
     totalDurationMs: totalTime
   };
 }
 
 module.exports = {
   runParallelIndexing,
+  warmWorkerPool,
+  setLatestActiveVersion,
+  getLatestActiveVersion,
   hashPartition
 };
 
 // Run standalone if invoked from CLI
 if (require.main === module) {
   require('dotenv').config();
-  runParallelIndexing(4)
+  runParallelIndexing(4, { forceDbFetch: true, waitForDbPublish: true })
     .then(() => process.exit(0))
     .catch((err) => {
       console.error('Supervisor failure:', err);

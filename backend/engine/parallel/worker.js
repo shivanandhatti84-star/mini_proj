@@ -1,7 +1,7 @@
 /**
  * Worker Thread for Parallel Shard Indexing
- * Each worker processes its assigned shard partition independently,
- * constructing a sorted partial inverted index.
+ * Supports both persistent pooled messaging (zero V8 spawn overhead)
+ * and one-shot workerData execution.
  */
 
 const { parentPort, workerData } = require('worker_threads');
@@ -28,13 +28,11 @@ function processPartition(shardId, documents) {
     docLengths.set(doc.id, docLength);
     totalTokensInShard += docLength;
 
-    // Calculate term frequencies in this document
     const tfMap = new Map();
     for (const t of tokens) {
       tfMap.set(t, (tfMap.get(t) || 0) + 1);
     }
 
-    // Append to partial index posting list
     for (const [term, tf] of tfMap.entries()) {
       if (!partialIndex.has(term)) {
         partialIndex.set(term, []);
@@ -43,7 +41,6 @@ function processPartition(shardId, documents) {
     }
   }
 
-  // Convert partial index to sorted array of [term, postings] for K-way merge
   const sortedEntries = Array.from(partialIndex.entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
   return {
@@ -57,9 +54,21 @@ function processPartition(shardId, documents) {
   };
 }
 
-if (parentPort && workerData) {
-  const result = processPartition(workerData.shardId, workerData.documents);
-  parentPort.postMessage(result);
+if (parentPort) {
+  if (workerData && workerData.documents) {
+    const result = processPartition(workerData.shardId, workerData.documents);
+    parentPort.postMessage(result);
+  } else {
+    // Persistent worker pool mode: process jobs sent via postMessage
+    parentPort.on('message', ({ taskId, shardId, documents }) => {
+      try {
+        const result = processPartition(shardId, documents);
+        parentPort.postMessage({ taskId, result });
+      } catch (err) {
+        parentPort.postMessage({ taskId, error: err.message });
+      }
+    });
+  }
 }
 
 module.exports = { processPartition, tokenize };

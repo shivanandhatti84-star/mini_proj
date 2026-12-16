@@ -33,7 +33,7 @@ export default function RecruiterDashboard({
       <section className="dashboard-banner">
         <div className="dashboard-banner-inner">
           <div className="dashboard-greeting">
-            <h2>Recruiter Command Center 💼</h2>
+            <h2>Recruiter Command Center</h2>
             <p>
               Hiring for <strong>{currentUser.company || 'Enterprise Talent'}</strong>. Search candidate dossiers with BM25 algorithmic scoring or publish new openings.
             </p>
@@ -44,19 +44,19 @@ export default function RecruiterDashboard({
               className={`view-tab-btn ${recruiterViewTab === 'search' ? 'active' : ''}`}
               onClick={() => setRecruiterViewTab('search')}
             >
-              👥 Candidate Search
+              Candidate Search
             </button>
             <button
               className={`view-tab-btn ${recruiterViewTab === 'postings' ? 'active' : ''}`}
               onClick={() => setRecruiterViewTab('postings')}
             >
-              💼 Job Postings ({jobs.length})
+              Job Postings ({jobs.length})
             </button>
             <button
               className={`view-tab-btn ${recruiterViewTab === 'applicants' ? 'active' : ''}`}
               onClick={() => setRecruiterViewTab('applicants')}
             >
-              📥 Applicants Inbox ({recentApplications.length})
+              Applicants Inbox ({recentApplications.length})
             </button>
             <button className="btn-primary" onClick={onOpenPostJob}>
               + Post New Job
@@ -218,7 +218,7 @@ export default function RecruiterDashboard({
               {/* OS Parallel Sharded Indexing Engine (E3) */}
               <div className="stats-box" style={{ marginTop: '12px' }}>
                 <span style={{ fontSize: '12px', fontWeight: '700', color: '#0f172a', display: 'block', marginBottom: '8px' }}>
-                  ⚡ OS Sharded Index Engine (E3)
+                  OS Sharded Index Engine (E3)
                 </span>
                 <div className="stat-row">
                   <span>Active Manifest:</span>
@@ -243,7 +243,7 @@ export default function RecruiterDashboard({
                   onClick={onRebuildIndex}
                   disabled={isRebuildingIndex}
                 >
-                  {isRebuildingIndex ? '⚡ Running 4 Worker Threads...' : '⚡ Rebuild Parallel Index'}
+                  {isRebuildingIndex ? 'Running 4 Worker Threads...' : 'Rebuild Parallel Index'}
                 </button>
               </div>
 
@@ -326,7 +326,7 @@ export default function RecruiterDashboard({
         <div className="main-content" style={{ flexDirection: 'column' }}>
           <div className="card" style={{ width: '100%', padding: '20px' }}>
             <h3 style={{ marginBottom: '12px', color: '#0f172a' }}>
-              📥 Received Job Applications Inbox
+              Received Job Applications Inbox
             </h3>
             <p style={{ fontSize: '13px', color: '#64748b', marginBottom: '18px' }}>
               Candidates who clicked "Easy Apply" on your job openings.
@@ -372,7 +372,7 @@ export default function RecruiterDashboard({
                             style={{ fontSize: '11px', padding: '3px 8px' }}
                             onClick={() => openResumePdf(app.id, token)}
                           >
-                            📄 View PDF
+                            View PDF
                           </button>
                         ) : (
                           <span style={{ fontSize: '11px', color: '#94a3b8' }}>—</span>

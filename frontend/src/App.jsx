@@ -10,7 +10,6 @@ import PostJobModal from './components/modals/PostJobModal';
 import AddCandidateModal from './components/modals/AddCandidateModal';
 import ApplyJobModal from './components/modals/ApplyJobModal';
 import ApplicationDetailModal from './components/modals/ApplicationDetailModal';
-import ApiKeysPage from './components/ApiKeysPage';
 
 export default function App() {
   // Auth State
@@ -55,7 +54,6 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [indexVersion, setIndexVersion] = useState(null);
   const [isRebuildingIndex, setIsRebuildingIndex] = useState(false);
-  const [showApiKeysPage, setShowApiKeysPage] = useState(false);
 
   useEffect(() => {
     fetchIndexStatus();
@@ -111,7 +109,7 @@ export default function App() {
       if (data.success) {
         setIndexVersion(data.version);
         alert(
-          `⚡ Parallel Indexing Complete!\n` +
+          `Parallel Indexing Complete!\n` +
           `• 4 Persistent Workers: ${data.workersWallMs}ms\n` +
           `• K-Way Merge: ${data.mergeElapsedMs}ms\n` +
           `• DB Version Publish: ${data.dbPublishMs}ms\n` +
@@ -299,88 +297,75 @@ export default function App() {
     <div className="app-wrapper">
       <Navbar
         currentUser={currentUser}
-        showApiKeysPage={showApiKeysPage}
-        onToggleApiKeysPage={setShowApiKeysPage}
         onLogout={handleLogout}
         onSelectAuthRole={(role) => {
-          setShowApiKeysPage(false);
           setSelectedAuthRole(role);
           setAuthMode('login');
         }}
       />
 
-      {showApiKeysPage ? (
-        <ApiKeysPage
+      {!currentUser && (
+        <AuthPortal
+          selectedAuthRole={selectedAuthRole}
+          setSelectedAuthRole={setSelectedAuthRole}
+          authMode={authMode}
+          setAuthMode={setAuthMode}
+          authFormData={authFormData}
+          setAuthFormData={setAuthFormData}
+          authError={authError}
+          setAuthError={setAuthError}
+          onSubmit={handleAuthSubmit}
+          onQuickDemoLogin={handleQuickDemoLogin}
+        />
+      )}
+
+      {currentUser && currentUser.role === 'candidate' && (
+        <CandidateDashboard
           currentUser={currentUser}
           token={token}
-          onBack={() => setShowApiKeysPage(false)}
+          candidateViewTab={candidateViewTab}
+          setCandidateViewTab={setCandidateViewTab}
+          jobs={jobs}
+          jobQuery={jobQuery}
+          setJobQuery={setJobQuery}
+          jobLocation={jobLocation}
+          setJobLocation={setJobLocation}
+          jobWorkType={jobWorkType}
+          setJobWorkType={setJobWorkType}
+          myApplications={myApplications}
+          appliedJobIds={appliedJobIds}
+          onSearchJobs={fetchJobs}
+          onSelectJob={setSelectedJob}
+          onApplyToJob={handleOpenApplyModal}
         />
-      ) : (
-        <>
-          {!currentUser && (
-            <AuthPortal
-              selectedAuthRole={selectedAuthRole}
-              setSelectedAuthRole={setSelectedAuthRole}
-              authMode={authMode}
-              setAuthMode={setAuthMode}
-              authFormData={authFormData}
-              setAuthFormData={setAuthFormData}
-              authError={authError}
-              setAuthError={setAuthError}
-              onSubmit={handleAuthSubmit}
-              onQuickDemoLogin={handleQuickDemoLogin}
-            />
-          )}
+      )}
 
-          {currentUser && currentUser.role === 'candidate' && (
-            <CandidateDashboard
-              currentUser={currentUser}
-              token={token}
-              candidateViewTab={candidateViewTab}
-              setCandidateViewTab={setCandidateViewTab}
-              jobs={jobs}
-              jobQuery={jobQuery}
-              setJobQuery={setJobQuery}
-              jobLocation={jobLocation}
-              setJobLocation={setJobLocation}
-              jobWorkType={jobWorkType}
-              setJobWorkType={setJobWorkType}
-              myApplications={myApplications}
-              appliedJobIds={appliedJobIds}
-              onSearchJobs={fetchJobs}
-              onSelectJob={setSelectedJob}
-              onApplyToJob={handleOpenApplyModal}
-            />
-          )}
-
-          {currentUser && (currentUser.role === 'recruiter' || currentUser.role === 'system_administrator') && (
-            <RecruiterDashboard
-              currentUser={currentUser}
-              token={token}
-              recruiterViewTab={recruiterViewTab}
-              setRecruiterViewTab={setRecruiterViewTab}
-              query={query}
-              setQuery={setQuery}
-              location={location}
-              setLocation={setLocation}
-              minExp={minExp}
-              setMinExp={setMinExp}
-              candidates={candidates}
-              candidateMetrics={candidateMetrics}
-              loading={loading}
-              jobs={jobs}
-              recentApplications={recentApplications}
-              indexVersion={indexVersion}
-              isRebuildingIndex={isRebuildingIndex}
-              onSearchCandidates={fetchCandidates}
-              onRebuildIndex={handleRebuildIndex}
-              onSelectCandidate={setSelectedCandidate}
-              onSelectApplication={setSelectedApplication}
-              onOpenPostJob={() => setIsPostJobOpen(true)}
-              onOpenAddCandidate={() => setIsAddCandidateOpen(true)}
-            />
-          )}
-        </>
+      {currentUser && (currentUser.role === 'recruiter' || currentUser.role === 'system_administrator') && (
+        <RecruiterDashboard
+          currentUser={currentUser}
+          token={token}
+          recruiterViewTab={recruiterViewTab}
+          setRecruiterViewTab={setRecruiterViewTab}
+          query={query}
+          setQuery={setQuery}
+          location={location}
+          setLocation={setLocation}
+          minExp={minExp}
+          setMinExp={setMinExp}
+          candidates={candidates}
+          candidateMetrics={candidateMetrics}
+          loading={loading}
+          jobs={jobs}
+          recentApplications={recentApplications}
+          indexVersion={indexVersion}
+          isRebuildingIndex={isRebuildingIndex}
+          onSearchCandidates={fetchCandidates}
+          onRebuildIndex={handleRebuildIndex}
+          onSelectCandidate={setSelectedCandidate}
+          onSelectApplication={setSelectedApplication}
+          onOpenPostJob={() => setIsPostJobOpen(true)}
+          onOpenAddCandidate={() => setIsAddCandidateOpen(true)}
+        />
       )}
 
       <JobDetailModal

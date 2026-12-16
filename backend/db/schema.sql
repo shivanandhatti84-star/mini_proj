@@ -59,12 +59,37 @@ CREATE TABLE IF NOT EXISTS applications (
     user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
     applicant_name VARCHAR(255) NOT NULL,
     applicant_email VARCHAR(255) NOT NULL,
+    applicant_phone VARCHAR(40),
     applicant_location VARCHAR(100),
+    current_company VARCHAR(255),
+    current_title VARCHAR(255),
     years_of_experience NUMERIC(4, 1) DEFAULT 0,
+    skills TEXT[] DEFAULT '{}',
+    linkedin_url VARCHAR(500),
+    portfolio_url VARCHAR(500),
+    notice_period VARCHAR(100),
+    expected_salary VARCHAR(100),
     resume_note TEXT,
+    resume_filename VARCHAR(255),
+    resume_file_path VARCHAR(500),
+    resume_mime_type VARCHAR(100),
+    resume_size_bytes INTEGER,
     status VARCHAR(50) DEFAULT 'applied' CHECK (status IN ('applied', 'reviewing', 'shortlisted', 'rejected')),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS applicant_phone VARCHAR(40);
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS current_company VARCHAR(255);
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS current_title VARCHAR(255);
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS skills TEXT[] DEFAULT '{}';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS linkedin_url VARCHAR(500);
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS portfolio_url VARCHAR(500);
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS notice_period VARCHAR(100);
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS expected_salary VARCHAR(100);
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS resume_filename VARCHAR(255);
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS resume_file_path VARCHAR(500);
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS resume_mime_type VARCHAR(100);
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS resume_size_bytes INTEGER;
 
 CREATE INDEX IF NOT EXISTS idx_applications_job ON applications(job_id);
 CREATE INDEX IF NOT EXISTS idx_applications_user ON applications(user_id);

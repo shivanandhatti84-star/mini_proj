@@ -150,7 +150,7 @@ export default function ApplyJobModal({
           <div>
             <h3 className="modal-title">Apply to {job.title}</h3>
             <span className="modal-subtitle">
-              {job.company} • 📍 {job.location} • {job.work_type}
+              {job.company} • {job.location} • {job.work_type}
             </span>
           </div>
           <button className="modal-close-btn" onClick={onClose}>✕</button>
@@ -355,9 +355,6 @@ export default function ApplyJobModal({
                       textAlign: 'center'
                     }}
                   >
-                    <div style={{ fontSize: '28px', marginBottom: '8px' }}>
-                      {resumeFile ? '✅' : '📄'}
-                    </div>
                     <p style={{ fontSize: '13px', color: '#334155', marginBottom: '12px' }}>
                       {resumeFile
                         ? `Ready to submit: ${resumeFile.name} (${formatBytes(resumeFile.size)})`
