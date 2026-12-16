@@ -124,10 +124,7 @@ const SALARIES = [
 ];
 
 async function seedLinkedInDataset(totalCount = 250) {
-  console.log('================================================================');
-  console.log(`🚀 INGESTING ${totalCount} REALISTIC LINKEDIN JOB POSTINGS INTO NEON DB`);
-  console.log('   Dataset Specification: Kaggle (arshkon/linkedin-job-postings)');
-  console.log('================================================================\n');
+  console.log(`Ingesting ${totalCount} LinkedIn job postings into PostgreSQL (arshkon/linkedin-job-postings schema)...`);
 
   const jobsToInsert = [];
   const baseJobId = 3757941000;
@@ -200,21 +197,20 @@ async function seedLinkedInDataset(totalCount = 250) {
 
     await query(sql, values);
     inserted += chunk.length;
-    process.stdout.write(`⚡ Ingested batch ${Math.min(inserted, jobsToInsert.length)} / ${jobsToInsert.length} jobs...\r`);
+    process.stdout.write(`Ingested batch ${Math.min(inserted, jobsToInsert.length)} / ${jobsToInsert.length} jobs...\r`);
   }
 
-  console.log(`\n\n🎉 Successfully loaded ${totalCount} LinkedIn job postings into Neon PostgreSQL!`);
+  console.log(`\n\nLoaded ${totalCount} LinkedIn job postings into PostgreSQL.`);
 
   const { rows } = await query('SELECT COUNT(*) as total_jobs, COUNT(DISTINCT company) as companies, COUNT(DISTINCT location) as locations FROM jobs');
-  console.log(`📊 Neon Database Summary:`);
-  console.log(`   • Total Jobs Live: ${rows[0].total_jobs}`);
-  console.log(`   • Unique Companies: ${rows[0].companies}`);
-  console.log(`   • Unique Locations: ${rows[0].locations}`);
-  console.log('================================================================\n');
+  console.log('Database summary:');
+  console.log(`  Total jobs: ${rows[0].total_jobs}`);
+  console.log(`  Unique companies: ${rows[0].companies}`);
+  console.log(`  Unique locations: ${rows[0].locations}\n`);
   process.exit(0);
 }
 
 seedLinkedInDataset(250).catch(err => {
-  console.error('❌ Seeding error:', err);
+  console.error('Seeding error:', err);
   process.exit(1);
 });

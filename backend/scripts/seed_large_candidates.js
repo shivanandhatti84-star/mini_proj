@@ -97,9 +97,7 @@ const LOCATIONS = [
 ];
 
 async function seedLargeCandidatePool(count = 200) {
-  console.log('================================================================');
-  console.log(`👥 INGESTING ${count} DIVERSE CANDIDATE DOSSIERS INTO NEON DB`);
-  console.log('================================================================\n');
+  console.log(`Ingesting ${count} candidate profiles into PostgreSQL...`);
 
   const candidatesToInsert = [];
 
@@ -158,20 +156,19 @@ async function seedLargeCandidatePool(count = 200) {
 
     await query(sql, values);
     inserted += chunk.length;
-    process.stdout.write(`⚡ Ingested batch ${Math.min(inserted, candidatesToInsert.length)} / ${candidatesToInsert.length} candidates...\r`);
+    process.stdout.write(`Ingested batch ${Math.min(inserted, candidatesToInsert.length)} / ${candidatesToInsert.length} candidates...\r`);
   }
 
-  console.log(`\n\n🎉 Successfully loaded ${count} candidate profiles into Neon PostgreSQL!`);
+  console.log(`\n\nLoaded ${count} candidate profiles into PostgreSQL.`);
 
   const { rows } = await query('SELECT COUNT(*) as total, COUNT(DISTINCT location) as locations FROM candidates');
-  console.log(`📊 Neon Database Summary:`);
-  console.log(`   • Total Candidates in Talent Pool: ${rows[0].total}`);
-  console.log(`   • Unique Locations: ${rows[0].locations}`);
-  console.log('================================================================\n');
+  console.log('Database summary:');
+  console.log(`  Total candidates: ${rows[0].total}`);
+  console.log(`  Unique locations: ${rows[0].locations}\n`);
   process.exit(0);
 }
 
 seedLargeCandidatePool(200).catch(err => {
-  console.error('❌ Error seeding candidates:', err);
+  console.error('Error seeding candidates:', err);
   process.exit(1);
 });

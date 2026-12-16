@@ -142,13 +142,11 @@ async function insertJobRow(job) {
 async function loadKaggleDataset() {
   const csvPath = path.join(__dirname, '../data/job_postings.csv');
 
-  console.log('================================================================');
-  console.log('📦 KAGGLE LINKEDIN DATASET INGESTOR (arshkon/linkedin-job-postings)');
-  console.log('================================================================\n');
+  console.log('Kaggle LinkedIn dataset ingestor (arshkon/linkedin-job-postings)');
 
   if (fs.existsSync(csvPath)) {
-    console.log(`📁 Found local Kaggle dataset file: ${csvPath}`);
-    console.log('⚡ Streaming and parsing CSV into Neon PostgreSQL...');
+    console.log(`Found local Kaggle dataset file: ${csvPath}`);
+    console.log('Streaming and parsing CSV into PostgreSQL...');
 
     const fileStream = fs.createReadStream(csvPath);
     const rl = readline.createInterface({ input: fileStream, crlfDelay: Infinity });
@@ -189,30 +187,29 @@ async function loadKaggleDataset() {
         count++;
       }
     }
-    console.log(`\n🎉 Successfully ingested ${count} rows from Kaggle CSV into Neon DB!`);
+    console.log(`\nSuccessfully ingested ${count} rows from Kaggle CSV into PostgreSQL.`);
   } else {
-    console.log(`ℹ️  CSV file not found at: ${csvPath}`);
-    console.log('💡 To ingest the full Kaggle dataset:');
-    console.log('   1. Download from Kaggle: https://www.kaggle.com/datasets/arshkon/linkedin-job-postings');
-    console.log('   2. Extract and place "job_postings.csv" into: backend/data/job_postings.csv');
-    console.log('   3. Re-run this script: node backend/scripts/load_kaggle_linkedin.js\n');
+    console.log(`CSV file not found at: ${csvPath}`);
+    console.log('To ingest the full Kaggle dataset:');
+    console.log('  1. Download from Kaggle: https://www.kaggle.com/datasets/arshkon/linkedin-job-postings');
+    console.log('  2. Extract and place "job_postings.csv" into: backend/data/job_postings.csv');
+    console.log('  3. Re-run: node backend/scripts/load_kaggle_linkedin.js\n');
 
-    console.log('🚀 Loading expanded authentic LinkedIn dataset sample into Neon PostgreSQL...');
+    console.log('Loading expanded LinkedIn dataset sample into PostgreSQL...');
     let sampleCount = 0;
     for (const job of REAL_LINKEDIN_DATASET_SAMPLE) {
       await insertJobRow(job);
       sampleCount++;
     }
-    console.log(`✅ Loaded ${sampleCount} authentic LinkedIn job postings (Netflix, Stripe, OpenAI, Uber, Apple, etc.) into database!`);
+    console.log(`Loaded ${sampleCount} LinkedIn job postings into database.`);
   }
 
   const { rows } = await query('SELECT COUNT(*) FROM jobs');
-  console.log(`📊 Total job postings currently live in Neon PostgreSQL: ${rows[0].count}`);
-  console.log('================================================================\n');
+  console.log(`Total job postings in PostgreSQL: ${rows[0].count}\n`);
   process.exit(0);
 }
 
 loadKaggleDataset().catch(err => {
-  console.error('❌ Error during Kaggle ingestion:', err);
+  console.error('Error during Kaggle ingestion:', err);
   process.exit(1);
 });

@@ -102,13 +102,13 @@ async function runParallelIndexing(numShards = 4, options = {}) {
   const overallStart = Date.now();
   console.log(`Parallel Indexing Engine: starting ${numShards}-shard rebuild`);
 
-  // Step 1: Use warm in-memory candidates if available, otherwise fetch from PostgreSQL
+  // Use warm in-memory candidates if available, otherwise fetch from PostgreSQL
   const fetchStart = Date.now();
   const useWarmCache = !options.forceDbFetch && globalIndex.isBuilt && globalIndex.candidatesById.size > 0;
   let candidates = null;
   let totalDocuments = 0;
 
-  // Step 2: Partition minimal indexing payloads into shards to avoid cloning unused fields across threads
+  // Partition minimal indexing payloads into shards to avoid cloning unused fields across threads
   const partitions = Array.from({ length: numShards }, () => []);
   if (useWarmCache) {
     for (const cand of globalIndex.candidatesById.values()) {
@@ -139,7 +139,7 @@ async function runParallelIndexing(numShards = 4, options = {}) {
 
   console.log(`Loaded ${totalDocuments} candidates (${dbFetchMs}ms).`);
 
-  // Step 3: Dispatch concurrently to persistent parallel worker threads
+  // Dispatch concurrently to persistent parallel worker threads
   const workerStart = Date.now();
   const workerPromises = partitions.map((docs, shardId) => dispatchToWorker(shardId, docs));
   const workerResults = await Promise.all(workerPromises);
@@ -155,7 +155,7 @@ async function runParallelIndexing(numShards = 4, options = {}) {
     sortedIndexStreams[i] = w.sortedIndexEntries;
   }
 
-  // Step 4: K-Way Heap Merge of Partial Indexes
+  // K-Way Heap Merge of Partial Indexes
   const mergeStart = Date.now();
   const { finalIndex, idfMap, totalTerms } = kWayMerge(sortedIndexStreams, totalDocuments);
   const mergeElapsed = Date.now() - mergeStart;
@@ -163,7 +163,7 @@ async function runParallelIndexing(numShards = 4, options = {}) {
   const avgDocLength = totalDocuments > 0 ? totalTokensAcrossShards / totalDocuments : 0;
   console.log(`K-Way Merge complete in ${mergeElapsed}ms (${totalTerms} terms, avgdl=${avgDocLength.toFixed(2)})`);
 
-  // Step 5: Atomic Zero-Downtime Memory Swap in live Search Engine without intermediate .map() arrays
+  // Atomic Zero-Downtime Memory Swap in live Search Engine without intermediate .map() arrays
   const nextIndex = new Map();
   for (const [term, postings] of finalIndex.entries()) {
     const docIdSet = new Set();
@@ -181,7 +181,7 @@ async function runParallelIndexing(numShards = 4, options = {}) {
   }
   globalIndex.isBuilt = true;
 
-  // Step 6: Optimistic immediate version + write-behind atomic CTE publish to PostgreSQL
+  // Optimistic immediate version + write-behind atomic CTE publish to PostgreSQL
   const dbPublishStart = Date.now();
   const baseVer = latestActiveVersion?.version_number ?? (await indexRepository.getMaxVersionNumber());
   const nextVer = baseVer + 1;

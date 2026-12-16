@@ -121,9 +121,7 @@ def get_cache_key(role: str, endpoint: str, params: Optional[Dict[str, Any]] = N
 
 # --- Quick Self-Test when run directly ---
 if __name__ == "__main__":
-    print("==================================================")
     print("Testing PyJWT HS256 Auth & Role Caching Module")
-    print("==================================================")
 
     # 1. Generate candidate and recruiter tokens
     cand_token = generate_token(user_id=101, role="candidate")

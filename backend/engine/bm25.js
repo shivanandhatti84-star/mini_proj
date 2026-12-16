@@ -11,7 +11,7 @@
 const K1 = 1.5;
 const B = 0.75;
 
-// Calculate Robertson-Spärck Jones Inverse Document Frequency (IDF)
+// Calculate Robertson-Sparck Jones Inverse Document Frequency (IDF)
 function calculateIDF(totalDocs, docFrequency) {
   return Math.log(1 + (totalDocs - docFrequency + 0.5) / (docFrequency + 0.5));
 }
@@ -46,7 +46,7 @@ function scoreCandidateBM25({ candidate, queryTokens, idfMap, avgDocLength }) {
   for (const token of queryTokens) {
     const idf = idfMap.get(token) || 1.2;
 
-    // 1. Term frequency in resume body (weight: 1.0) - O(1) lookup when precomputed
+    // Term frequency in resume body (weight: 1.0) - O(1) lookup when precomputed
     let tf = 0;
     if (meta) {
       tf = meta.resumeTfMap.get(token) || 0;
@@ -56,13 +56,13 @@ function scoreCandidateBM25({ candidate, queryTokens, idfMap, avgDocLength }) {
     }
     const bodyScore = computeTermBM25(tf, docLength, avgDocLength, idf);
 
-    // 2. Exact skill field match (weight: 4.0 boost)
+    // Exact skill field match (weight: 4.0 boost)
     let skillBoost = 0;
     if (lowerSkillsSet.has(token)) {
       skillBoost = idf * 4.0;
     }
 
-    // 3. Headline field match (weight: 2.5 boost)
+    // Headline field match (weight: 2.5 boost)
     let headlineBoost = 0;
     if (lowerHeadline.includes(token)) {
       headlineBoost = idf * 2.5;
